@@ -115,8 +115,8 @@ input, select, textarea {
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--gold); outline-offset: 0; border-color: var(--gold); }
 textarea { min-height: 76px; resize: vertical; }
 .field { margin-bottom: 14px; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
-.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 14px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; }
 .radio-row { display: flex; gap: 10px; flex-wrap: wrap; }
 .radio-pill { position: relative; }
 .radio-pill input { position: absolute; opacity: 0; }
@@ -267,7 +267,9 @@ textarea { min-height: 76px; resize: vertical; }
 .status--gotowe { background: #EEF1E1; color: #56632C; }
 .status--wydane { background: #ECE7E1; color: #6B5B4D; }
 .status--anulowane { background: #F6E2E4; color: var(--berry); }
-.split { display: grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: start; }
+.split { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start; }
+.split--wide { grid-template-columns: 380px minmax(0, 1fr); }
+.show-sm { display: none; }
 .list { list-style: none; margin: 0; padding: 0; }
 .list li button {
     width: 100%; text-align: left; padding: 10px 12px; border: 0; border-radius: 10px;
@@ -304,10 +306,10 @@ textarea { min-height: 76px; resize: vertical; }
 .sumrow { display: flex; justify-content: space-between; font-size: 14px; padding: 4px 0; color: var(--choco-2); }
 .sumrow--disc { color: var(--pistachio); font-weight: 600; }
 .wcal { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.wday { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #FDF9F1; display: grid; gap: 2px; }
+.wday { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #FDF9F1; display: grid; gap: 2px; min-width: 0; }
 .wday--bad { background: #EAF0F1; border-color: #BFD5D8; }
 .wday__icon { font-size: 26px; line-height: 1.2; }
-.wday__btns { display: flex; gap: 4px; margin-top: 6px; }
+.wday__btns { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .wday__btns .chip { padding: 3px 8px; font-size: 12px; }
 
 /* ----- Toast ----- */
@@ -327,7 +329,7 @@ textarea { min-height: 76px; resize: vertical; }
 
 /* ----- Responsywność ----- */
 @media (max-width: 900px) {
-    .hero, .pd, .pd__extra, .split { grid-template-columns: 1fr; }
+    .hero, .pd, .pd__extra, .split, .split--wide { grid-template-columns: minmax(0, 1fr); }
     .stats, .kpis { grid-template-columns: repeat(2, 1fr); }
     .footer__inner { grid-template-columns: 1fr; }
 }
@@ -337,9 +339,25 @@ textarea { min-height: 76px; resize: vertical; }
     .brand__mark { width: 30px; height: 30px; }
     .mainnav a { white-space: nowrap; padding: 8px 10px; }
     .hide-sm { display: none; }
+    .show-sm { display: block !important; }
     .topbar__inner { gap: 8px; }
-    .grid2, .grid3 { grid-template-columns: 1fr; }
+    .grid2, .grid3 { grid-template-columns: minmax(0, 1fr); }
     .table-scroll { overflow-x: auto; }
+    .table th, .table td { padding: 8px 6px; }
+    /* Lista zamówień jako karty: numer, klient, termin i status bez przewijania w bok */
+    .table--cards thead { display: none; }
+    .table--cards tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .table--cards td { border: 0; padding: 0; }
+    .table--cards td[colspan] { grid-column: 1 / -1; }
+    .table--cards td:nth-child(1) { grid-area: 1 / 1; }
+    .table--cards td:nth-child(6) { grid-area: 1 / 2; }
+    .table--cards td:nth-child(3) { grid-area: 2 / 1; }
+    .table--cards td:nth-child(4) { grid-area: 2 / 2; text-align: right; }
+    .table--cards td:nth-child(5) { grid-area: 3 / 1; }
+    .table--cards td:nth-child(2) { grid-area: 3 / 2; text-align: right; font-size: 13px; color: var(--muted); }
+    .table--cards td:nth-child(7) { grid-area: 4 / 1; }
+    .table--cards td:nth-child(8) { grid-area: 4 / 2; }
+    .table--cards td select { width: 100%; }
 }
 
 /* ----- Wydruk zamówienia / planu produkcji ----- */

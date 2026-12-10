@@ -573,7 +573,7 @@
                     </div>
                     <input id="ordSearch" type="search" placeholder="Szukaj: klient, numer, telefon…" style="max-width:280px" value="${esc(state.orderSearch)}">
                 </div>
-                <div class="table-scroll"><table class="table">
+                <div class="table-scroll"><table class="table table--cards">
                     <thead><tr><th>Numer</th><th>Złożone</th><th>Klient</th><th>Termin</th><th>Pozycje</th><th class="num">Wartość</th><th>Status</th><th></th></tr></thead>
                     <tbody id="ordRows"></tbody>
                 </table></div>
@@ -699,25 +699,25 @@
                 <div class="box">
                     <h3>Smaki do zrobienia</h3>
                     ${plan.thresholdKg > 0 ? `<p class="small muted" style="margin-top:-6px">Smak idzie do produkcji, gdy zbierze się min. ${fmt(plan.thresholdKg)} kg zamówień albo odbiór wypada w dzień bez pogody.</p>` : ''}
-                    ${plan.flavors.length ? `<table class="table"><thead><tr><th>Smak</th><th>Status</th><th></th><th class="num">kg</th><th class="num">Koszt</th></tr></thead><tbody>
-                        ${plan.flavors.map((f) => `<tr><td>${esc(f.name)}<div class="small muted">${f.orders.map(esc).join(', ')}</div></td>
-                            <td>${f.ready ? `<span class="status status--gotowe">Do produkcji</span><div class="small muted">${esc(f.reasons.join(' + '))}</div>` : `<span class="status status--nowe">Czeka na próg</span><div class="small muted">brakuje ${fmt(f.missingKg)} kg</div>`}</td>
-                            <td style="width:22%"><div class="bar" title="${fmt(f.kg)} / ${fmt(plan.thresholdKg)} kg"><span style="width:${plan.thresholdKg > 0 ? Math.min(100, (f.kg / plan.thresholdKg) * 100) : (f.kg / maxKg) * 100}%;background:${f.ready ? 'var(--pistachio)' : 'var(--gold)'}"></span></div></td>
+                    ${plan.flavors.length ? `<div class="table-scroll"><table class="table"><thead><tr><th>Smak</th><th class="hide-sm">Status</th><th class="hide-sm"></th><th class="num">kg</th><th class="num">Koszt</th></tr></thead><tbody>
+                        ${plan.flavors.map((f) => `<tr><td>${esc(f.name)}<div class="small muted">${f.orders.map(esc).join(', ')}</div><div class="show-sm" style="margin-top:4px">${f.ready ? '<span class="status status--gotowe">Do produkcji</span>' : `<span class="status status--nowe">Czeka na próg</span> <span class="small muted">brakuje ${fmt(f.missingKg)} kg</span>`}</div></td>
+                            <td class="hide-sm">${f.ready ? `<span class="status status--gotowe">Do produkcji</span><div class="small muted">${esc(f.reasons.join(' + '))}</div>` : `<span class="status status--nowe">Czeka na próg</span><div class="small muted">brakuje ${fmt(f.missingKg)} kg</div>`}</td>
+                            <td class="hide-sm" style="width:22%"><div class="bar" title="${fmt(f.kg)} / ${fmt(plan.thresholdKg)} kg"><span style="width:${plan.thresholdKg > 0 ? Math.min(100, (f.kg / plan.thresholdKg) * 100) : (f.kg / maxKg) * 100}%;background:${f.ready ? 'var(--pistachio)' : 'var(--gold)'}"></span></div></td>
                             <td class="num">${fmt(f.kg)}</td><td class="num">${pln(f.cost)}</td></tr>`).join('')}
-                    </tbody></table>` : '<p class="muted">Brak lodów do wyprodukowania.</p>'}
+                    </tbody></table></div>` : '<p class="muted">Brak lodów do wyprodukowania.</p>'}
                 </div>
                 <div class="box">
                     <h3>Materiały do wydania</h3>
-                    ${plan.materials.length ? `<table class="table"><thead><tr><th>Produkt</th><th>Opakowanie</th><th class="num">Ilość</th></tr></thead><tbody>
+                    ${plan.materials.length ? `<div class="table-scroll"><table class="table"><thead><tr><th>Produkt</th><th>Opakowanie</th><th class="num">Ilość</th></tr></thead><tbody>
                         ${plan.materials.map((m) => `<tr><td>${esc(m.name)}</td><td>${esc(m.variantLabel)}</td><td class="num">${m.qty}</td></tr>`).join('')}
-                    </tbody></table>` : '<p class="muted">Brak materiałów.</p>'}
+                    </tbody></table></div>` : '<p class="muted">Brak materiałów.</p>'}
                 </div>
             </div>
             <div class="box" style="margin-top:20px">
                 <h3>Zapotrzebowanie na surowce</h3>
-                ${plan.ingredients.length ? `<table class="table"><thead><tr><th>Surowiec</th><th class="num">Ilość (kg)</th><th class="num">Koszt</th></tr></thead><tbody>
+                ${plan.ingredients.length ? `<div class="table-scroll"><table class="table"><thead><tr><th>Surowiec</th><th class="num">Ilość (kg)</th><th class="num">Koszt</th></tr></thead><tbody>
                     ${plan.ingredients.map((i) => `<tr><td>${esc(i.name)}</td><td class="num">${fmt(i.qty, 3)}</td><td class="num">${pln(i.cost)}</td></tr>`).join('')}
-                </tbody><tfoot><tr><td>Razem</td><td class="num">${fmt(plan.ingredients.reduce((s, i) => s + i.qty, 0), 3)}</td><td class="num">${pln(plan.totalCost)}</td></tr></tfoot></table>` : '<p class="muted">Brak zapotrzebowania.</p>'}
+                </tbody><tfoot><tr><td>Razem</td><td class="num">${fmt(plan.ingredients.reduce((s, i) => s + i.qty, 0), 3)}</td><td class="num">${pln(plan.totalCost)}</td></tr></tfoot></table></div>` : '<p class="muted">Brak zapotrzebowania.</p>'}
             </div>`;
         $('#prodChips').addEventListener('click', (e) => {
             const b = e.target.closest('[data-s]');
@@ -1277,7 +1277,7 @@
         const p = w.promo;
         const wd = (date) => new Date(date + 'T12:00:00').toLocaleDateString('pl-PL', { weekday: 'short' });
         $('#panelBody').innerHTML = `
-            <div class="split" style="grid-template-columns:380px 1fr">
+            <div class="split split--wide">
                 <form class="box" id="promoForm">
                     <h3>Rabaty</h3>
                     <div class="grid2">
