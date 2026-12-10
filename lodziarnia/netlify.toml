@@ -5,5 +5,7 @@
 
 [functions]
   node_bundler = "esbuild"
+  # Zawsze dołączaj bibliotekę magazynu danych do paczki funkcji
+  external_node_modules = ["@netlify/blobs"]
 
 # Ścieżka /api/* jest ustawiona w samej funkcji (export const config).

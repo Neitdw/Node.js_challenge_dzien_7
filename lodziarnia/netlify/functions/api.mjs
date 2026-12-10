@@ -5,13 +5,14 @@
  */
 import express from 'express';
 import serverless from 'serverless-http';
+import { getStore } from '@netlify/blobs';
 import appModule from '../../lib/app.js';
 import blobDbModule from '../../lib/blob-db.js';
 
 const { createApp } = appModule;
 const { BlobDb } = blobDbModule;
 
-const app = createApp(new BlobDb(), {
+const app = createApp(new BlobDb(getStore), {
     adminPin: process.env.ADMIN_PIN || '1234',
     testMode: process.env.TEST_MODE === '1',
     serveStatic: false,
