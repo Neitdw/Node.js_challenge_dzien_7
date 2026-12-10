@@ -149,6 +149,56 @@
         return out;
     }
 
+    const PROMO_DEFAULTS = {
+        weatherDiscountPct: 10, // rabat na lody, gdy termin odbioru wypada w dzień złej pogody
+        volumeDiscountPct: 10, // rabat na smak zamówiony łącznie w ilości >= progu
+        volumeThresholdKg: 4, // próg kg jednego smaku (rabat + próg produkcji)
+        coldTempC: 18, // zła pogoda, gdy temp. maks. poniżej...
+        rainMm: 2, // ...lub opady co najmniej (mm/dzień)
+        city: 'Warszawa',
+        lat: 52.23,
+        lon: 21.01,
+    };
+
+    /**
+     * Rabaty dla pozycji zamówienia.
+     * lines: [{ productId, kg (0 = materiał), qty, unitPrice }]
+     * Rabaty dotyczą tylko lodów; jeśli przysługują oba, liczy się wyższy.
+     */
+    function applyDiscounts(lines, { promo, badWeather = false } = {}) {
+        const p = Object.assign({}, PROMO_DEFAULTS, promo || {});
+        const kgByFlavor = {};
+        lines.forEach((l) => {
+            if (l.kg > 0) kgByFlavor[l.productId] = (kgByFlavor[l.productId] || 0) + l.kg * l.qty;
+        });
+        const out = lines.map((l) => {
+            const total = round(l.unitPrice * l.qty);
+            let pct = 0;
+            let reason = '';
+            if (l.kg > 0) {
+                const w = badWeather ? Number(p.weatherDiscountPct) || 0 : 0;
+                const v = p.volumeThresholdKg > 0 && kgByFlavor[l.productId] >= p.volumeThresholdKg
+                    ? Number(p.volumeDiscountPct) || 0 : 0;
+                if (w > 0 || v > 0) {
+                    pct = Math.max(w, v);
+                    reason = w >= v ? 'zła pogoda' : `min. ${p.volumeThresholdKg} kg smaku`;
+                }
+            }
+            const discount = round((total * pct) / 100);
+            return Object.assign({}, l, { total, discountPct: pct, discountReason: reason, discount, finalTotal: round(total - discount) });
+        });
+        const subtotal = round(out.reduce((s, l) => s + l.total, 0));
+        const discount = round(out.reduce((s, l) => s + l.discount, 0));
+        return { lines: out, subtotal, discount, total: round(subtotal - discount), kgByFlavor };
+    }
+
+    /** Czy prognoza oznacza „brak pogody na lody”. */
+    function isBadForecast(f, promo) {
+        if (!f) return false;
+        const p = Object.assign({}, PROMO_DEFAULTS, promo || {});
+        return (Number(f.precip) || 0) >= p.rainMm || (Number(f.tmax) || 0) < p.coldTempC;
+    }
+
     const formatPLN = (n) => (Number(n) || 0).toLocaleString('pl-PL', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
@@ -164,6 +214,9 @@
         scaleRecipe,
         variantPrice,
         productStats,
+        PROMO_DEFAULTS,
+        applyDiscounts,
+        isBadForecast,
         formatPLN,
     };
 });

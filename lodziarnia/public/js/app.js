@@ -33,6 +33,7 @@
         orderSearch: '',
         prodStatuses: ['nowe', 'w_realizacji'],
         recipeId: null,
+        promo: null,
     };
 
     async function api(path, { method = 'GET', body, admin = false } = {}) {
@@ -99,6 +100,35 @@
         ? `<div class="tags">${list.map((a) => `<span class="tag">${esc(allergenLabel(a))}</span>`).join('')}</div>`
         : `<div class="tags"><span class="tag tag--ok">${esc(emptyText)}</span></div>`);
 
+    // ================= Rabaty i pogoda =================
+    const isBadDate = (date) => {
+        const d = state.promo && state.promo.days.find((x) => x.date === date);
+        return !!(d && d.bad);
+    };
+    function priceCart(badWeather) {
+        const lines = cartLines();
+        const priced = Calc.applyDiscounts(lines.map((l) => ({
+            productId: l.p.id, kg: l.v.kg || 0, qty: l.item.qty, unitPrice: l.v.price,
+        })), { promo: state.promo, badWeather });
+        return { lines, priced };
+    }
+    const weatherIcon = (d) => (d.bad ? '☔' : '☀');
+    function promoBanner() {
+        const p = state.promo;
+        if (!p) return '';
+        const bad = p.days.filter((d) => d.bad && d.date >= localDate(Number(state.settings.minLeadDays) || 1)).slice(0, 5);
+        const parts = [];
+        if (p.weatherDiscountPct > 0) {
+            parts.push(`<div class="promo__item"><span class="promo__icon">☔</span><div><strong>−${fmt(p.weatherDiscountPct)}% na lody w dni bez pogody</strong><br>
+                <span class="muted small">${bad.length ? `Najbliższe: ${bad.map((d) => esc(dateFmt(d.date).slice(0, 5))).join(', ')} (${esc(p.city)})` : 'Gdy w dniu odbioru pada lub jest chłodno, rabat naliczy się sam.'}</span></div></div>`);
+        }
+        if (p.volumeDiscountPct > 0 && p.volumeThresholdKg > 0) {
+            parts.push(`<div class="promo__item"><span class="promo__icon">⚖</span><div><strong>−${fmt(p.volumeDiscountPct)}% od ${fmt(p.volumeThresholdKg)} kg jednego smaku</strong><br>
+                <span class="muted small">Liczymy łącznie wszystkie opakowania danego smaku w zamówieniu.</span></div></div>`);
+        }
+        return parts.length ? `<div class="promo">${parts.join('')}</div>` : '';
+    }
+
     // ================= Router =================
     function setNav(key) {
         $$('[data-nav]').forEach((a) => a.classList.toggle('is-active', a.dataset.nav === key));
@@ -137,6 +167,7 @@
                     <div class="step"><div class="step__num">3</div><div><strong>Odbierz</strong><span class="muted">w pracowni lub z dostawą – w wybranym terminie (min. ${esc(s.minLeadDays || 1)} dzień wcześniej).</span></div></div>
                 </div>
             </section>
+            ${promoBanner()}
             <div class="ornament" id="katalog">✦</div>
             <div class="filters">
                 <div class="chips" id="catChips">
@@ -253,6 +284,8 @@
                             <label for="note">Indywidualne życzenia do tej pozycji (opcjonalnie)</label>
                             <textarea id="note" name="note" maxlength="200" placeholder="${p.category === 'lody' ? 'np. mniej słodkie, bez kawałków, opisać etykietą „urodziny Zosi”' : 'np. dostarczyć razem z lodami'}"></textarea>
                         </div>
+                        ${p.category === 'lody' && state.promo && state.promo.volumeDiscountPct > 0 && state.promo.volumeThresholdKg > 0
+        ? `<p class="small" style="margin:14px 0 0;color:var(--pistachio)">⚖ Od ${fmt(state.promo.volumeThresholdKg)} kg tego smaku w zamówieniu: −${fmt(state.promo.volumeDiscountPct)}%</p>` : ''}
                         <div class="card__foot" style="margin-top:18px">
                             <div class="price" id="pdTotal"></div>
                             <button class="btn btn--gold" type="submit">Dodaj do zamówienia</button>
@@ -323,8 +356,14 @@
             body.innerHTML = '<div class="empty">Koszyk jest pusty.<br><br><button class="btn btn--ghost" data-close-drawer>Wróć do oferty</button></div>';
             return;
         }
-        const total = lines.reduce((s, l) => s + l.total, 0);
+        const { priced } = priceCart(false);
         const kg = lines.reduce((s, l) => s + (l.v.kg || 0) * l.item.qty, 0);
+        const p = state.promo;
+        const hints = p && p.volumeDiscountPct > 0 && p.volumeThresholdKg > 0
+            ? Object.entries(priced.kgByFlavor).filter(([, k]) => k < p.volumeThresholdKg).map(([id, k]) => {
+                const prod = state.catalog.find((x) => x.id === id);
+                return `<p class="small" style="margin:4px 0;color:var(--pistachio)">Dodaj ${fmt(p.volumeThresholdKg - k)} kg smaku „${esc(prod ? prod.name : id)}”, aby dostać −${fmt(p.volumeDiscountPct)}%.</p>`;
+            }).join('') : '';
         body.innerHTML = `
             ${lines.map((l) => `
                 <div class="cartitem">
@@ -336,12 +375,15 @@
                         <div style="margin-top:6px" class="qty"><button type="button" data-cq="${l.idx}" data-d="-1" aria-label="Mniej">−</button><input value="${l.item.qty}" readonly aria-label="Ilość"><button type="button" data-cq="${l.idx}" data-d="1" aria-label="Więcej">+</button></div>
                     </div>
                     <div class="right">
-                        <div class="price" style="font-size:18px">${pln(l.total)}</div>
+                        ${priced.lines[l.idx].discount ? `<div class="small muted" style="text-decoration:line-through">${pln(l.total)}</div><div class="price" style="font-size:18px">${pln(priced.lines[l.idx].finalTotal)}</div><span class="tag tag--ok">−${fmt(priced.lines[l.idx].discountPct)}%</span>` : `<div class="price" style="font-size:18px">${pln(l.total)}</div>`}
                         <button class="linkbtn" data-remove="${l.idx}">usuń</button>
                     </div>
                 </div>`).join('')}
             ${kg ? `<p class="small muted" style="margin-top:10px">Łącznie lodów: <strong>${fmt(kg)} kg</strong></p>` : ''}
-            <div class="summary"><span>Razem</span><span>${pln(total)}</span></div>
+            ${hints}
+            ${priced.discount ? `<div class="sumrow"><span>Wartość</span><span>${pln(priced.subtotal)}</span></div><div class="sumrow sumrow--disc"><span>Rabat</span><span>−${pln(priced.discount)}</span></div>` : ''}
+            <div class="summary"><span>Razem</span><span>${pln(priced.total)}</span></div>
+            ${p && p.weatherDiscountPct > 0 ? `<p class="small muted">☔ Jeśli w dniu odbioru nie będzie pogody, naliczymy −${fmt(p.weatherDiscountPct)}% na lody (wybierzesz termin w następnym kroku).</p>` : ''}
             <button class="btn btn--gold btn--block" id="goCheckout">Przejdź do danych zamówienia</button>`;
 
         $$('[data-cq]', body).forEach((b) => b.addEventListener('click', () => {
@@ -361,7 +403,6 @@
     function renderCheckout() {
         const saved = JSON.parse(localStorage.getItem('customer') || '{}');
         const minDate = localDate(Number(state.settings.minLeadDays) || 1);
-        const total = cartLines().reduce((s, l) => s + l.total, 0);
         $('#drawerBody').innerHTML = `
             <button class="linkbtn" id="backToCart" style="color:var(--choco)">← wróć do koszyka</button>
             <form id="checkout" style="margin-top:14px" novalidate>
@@ -382,16 +423,30 @@
                     </div>
                 </div>
                 <div class="field" id="addrField" hidden><label for="c-addr">Adres dostawy *</label><input id="c-addr" name="address" maxlength="200" autocomplete="street-address" value="${esc(saved.address)}"></div>
-                <div class="field"><label for="c-date">Termin odbioru / dostawy *</label><input id="c-date" name="pickupDate" type="date" required min="${minDate}" value="${minDate}"></div>
+                <div class="field"><label for="c-date">Termin odbioru / dostawy *</label><input id="c-date" name="pickupDate" type="date" required min="${minDate}" value="${minDate}"><div id="dateInfo" class="small" style="margin-top:6px"></div></div>
                 <div class="field"><label for="c-notes">Indywidualne życzenia do zamówienia</label><textarea id="c-notes" name="notes" maxlength="1000" placeholder="np. smak na zamówienie (lawenda z miodem), godzina odbioru, etykiety z nazwą firmy, faktura…"></textarea></div>
-                <div class="summary"><span>Do zapłaty</span><span>${pln(total)}</span></div>
+                <div id="coTotals"></div>
                 <button class="btn btn--gold btn--block" type="submit">Złóż zamówienie</button>
                 <p class="small muted" style="margin-top:10px">Płatność przy odbiorze lub przelewem po potwierdzeniu. Skontaktujemy się, aby potwierdzić szczegóły.</p>
             </form>`;
         $('#backToCart').addEventListener('click', renderCart);
         const form = $('#checkout');
         const toggleAddr = () => { $('#addrField').hidden = form.method.value !== 'dostawa'; };
-        form.addEventListener('change', toggleAddr);
+        const updateTotals = () => {
+            const date = form.pickupDate.value;
+            const bad = isBadDate(date);
+            const { priced } = priceCart(bad);
+            const pr = state.promo;
+            const day = pr && pr.days.find((d) => d.date === date);
+            $('#dateInfo').innerHTML = bad && pr.weatherDiscountPct > 0
+                ? `<span style="color:var(--pistachio)">☔ W tym dniu nie ma pogody na lody – rabat −${fmt(pr.weatherDiscountPct)}% na lody.</span>`
+                : (day && day.tmax != null ? `<span class="muted">Prognoza: ${fmt(day.tmax, 0)}°C, opady ${fmt(day.precip, 1)} mm</span>` : '');
+            $('#coTotals').innerHTML = `
+                ${priced.discount ? `<div class="sumrow"><span>Wartość</span><span>${pln(priced.subtotal)}</span></div><div class="sumrow sumrow--disc"><span>Rabat${bad ? ' (pogoda / ilość)' : ' (ilość)'}</span><span>−${pln(priced.discount)}</span></div>` : ''}
+                <div class="summary"><span>Do zapłaty</span><span>${pln(priced.total)}</span></div>`;
+        };
+        form.addEventListener('change', () => { toggleAddr(); updateTotals(); });
+        updateTotals();
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             const f = form;
@@ -425,7 +480,8 @@
                         <div class="seal">✓</div>
                         <h2>Dziękujemy za zamówienie!</h2>
                         <p>Numer zamówienia: <strong>${esc(res.number)}</strong></p>
-                        <p class="muted">Wartość: ${pln(res.total)} · termin: ${esc(dateFmt(res.pickupDate))}<br>Skontaktujemy się telefonicznie, aby potwierdzić szczegóły.</p>
+                        ${res.discount ? `<p>Naliczony rabat: <strong>−${pln(res.discount)}</strong>${res.badWeather ? ' ☔' : ''}</p>` : ''}
+                        <p class="muted">Do zapłaty: ${pln(res.total)} · termin: ${esc(dateFmt(res.pickupDate))}<br>Skontaktujemy się telefonicznie, aby potwierdzić szczegóły.</p>
                         <button class="btn" data-close-modal>Wróć do oferty</button>
                     </div>`);
             } catch (err) {
@@ -443,6 +499,7 @@
         ['oferta', 'Oferta i marże'],
         ['receptury', 'Receptury'],
         ['surowce', 'Surowce'],
+        ['pogoda', 'Pogoda i rabaty'],
     ];
 
     function renderPanel(tab) {
@@ -460,7 +517,7 @@
             sessionStorage.removeItem('adminPin');
             location.hash = '#/sklep';
         });
-        const renderers = { zamowienia: panelOrders, produkcja: panelProduction, oferta: panelProducts, receptury: panelRecipes, surowce: panelIngredients };
+        const renderers = { zamowienia: panelOrders, produkcja: panelProduction, oferta: panelProducts, receptury: panelRecipes, surowce: panelIngredients, pogoda: panelWeather };
         renderers[tab]().catch((err) => {
             if (state.pin) $('#panelBody').innerHTML = `<div class="empty">${esc(err.message)}</div>`;
         });
@@ -585,9 +642,9 @@
                     </div>
                 </div>
                 <table class="table">
-                    <thead><tr><th>Produkt</th><th>Opakowanie</th><th class="num">Ilość</th><th class="num">Cena</th><th class="num">Razem</th></tr></thead>
-                    <tbody>${o.items.map((i) => `<tr><td>${esc(i.name)}${i.note ? `<div class="cartitem__note">„${esc(i.note)}”</div>` : ''}</td><td>${esc(i.variantLabel)}</td><td class="num">${i.qty}</td><td class="num">${pln(i.unitPrice)}</td><td class="num">${pln(i.total)}</td></tr>`).join('')}</tbody>
-                    <tfoot><tr><td colspan="4">Razem</td><td class="num">${pln(o.total)}</td></tr></tfoot>
+                    <thead><tr><th>Produkt</th><th>Opakowanie</th><th class="num">Ilość</th><th class="num">Cena</th><th class="num">Rabat</th><th class="num">Razem</th></tr></thead>
+                    <tbody>${o.items.map((i) => `<tr><td>${esc(i.name)}${i.note ? `<div class="cartitem__note">„${esc(i.note)}”</div>` : ''}</td><td>${esc(i.variantLabel)}</td><td class="num">${i.qty}</td><td class="num">${pln(i.unitPrice)}</td><td class="num">${i.discount ? `−${fmt(i.discountPct)}%<div class="small muted">${esc(i.discountReason)}</div>` : '–'}</td><td class="num">${pln(i.total - (i.discount || 0))}</td></tr>`).join('')}</tbody>
+                    <tfoot>${o.discount ? `<tr><td colspan="5">Wartość przed rabatem</td><td class="num">${pln(o.subtotal)}</td></tr><tr><td colspan="5">Rabat${o.badWeather ? ' (w tym zła pogoda ☔)' : ''}</td><td class="num">−${pln(o.discount)}</td></tr>` : ''}<tr><td colspan="5">Do zapłaty</td><td class="num">${pln(o.total)}</td></tr></tfoot>
                 </table>
                 ${o.notes ? `<div class="box" style="margin-top:14px;background:#FDF6E8"><strong>Życzenia klienta:</strong><br>${esc(o.notes)}</div>` : ''}
                 <div class="field no-print" style="margin-top:14px"><label for="inote">Notatka wewnętrzna</label><textarea id="inote" maxlength="500">${esc(o.internalNote || '')}</textarea></div>
@@ -640,8 +697,12 @@
             <div class="grid2" style="gap:20px">
                 <div class="box">
                     <h3>Smaki do zrobienia</h3>
-                    ${plan.flavors.length ? `<table class="table"><thead><tr><th>Smak</th><th></th><th class="num">kg</th><th class="num">Koszt</th></tr></thead><tbody>
-                        ${plan.flavors.map((f) => `<tr><td>${esc(f.name)}<div class="small muted">${f.orders.map(esc).join(', ')}</div></td><td style="width:30%"><div class="bar"><span style="width:${(f.kg / maxKg) * 100}%"></span></div></td><td class="num">${fmt(f.kg)}</td><td class="num">${pln(f.cost)}</td></tr>`).join('')}
+                    ${plan.thresholdKg > 0 ? `<p class="small muted" style="margin-top:-6px">Smak idzie do produkcji, gdy zbierze się min. ${fmt(plan.thresholdKg)} kg zamówień albo odbiór wypada w dzień bez pogody.</p>` : ''}
+                    ${plan.flavors.length ? `<table class="table"><thead><tr><th>Smak</th><th>Status</th><th></th><th class="num">kg</th><th class="num">Koszt</th></tr></thead><tbody>
+                        ${plan.flavors.map((f) => `<tr><td>${esc(f.name)}<div class="small muted">${f.orders.map(esc).join(', ')}</div></td>
+                            <td>${f.ready ? `<span class="status status--gotowe">Do produkcji</span><div class="small muted">${esc(f.reasons.join(' + '))}</div>` : `<span class="status status--nowe">Czeka na próg</span><div class="small muted">brakuje ${fmt(f.missingKg)} kg</div>`}</td>
+                            <td style="width:22%"><div class="bar" title="${fmt(f.kg)} / ${fmt(plan.thresholdKg)} kg"><span style="width:${plan.thresholdKg > 0 ? Math.min(100, (f.kg / plan.thresholdKg) * 100) : (f.kg / maxKg) * 100}%;background:${f.ready ? 'var(--pistachio)' : 'var(--gold)'}"></span></div></td>
+                            <td class="num">${fmt(f.kg)}</td><td class="num">${pln(f.cost)}</td></tr>`).join('')}
                     </tbody></table>` : '<p class="muted">Brak lodów do wyprodukowania.</p>'}
                 </div>
                 <div class="box">
@@ -1004,14 +1065,85 @@
         }
     }
 
+    // ----- Pogoda i rabaty -----
+    async function panelWeather() {
+        const w = await api('/api/admin/weather', { admin: true });
+        const p = w.promo;
+        const wd = (date) => new Date(date + 'T12:00:00').toLocaleDateString('pl-PL', { weekday: 'short' });
+        $('#panelBody').innerHTML = `
+            <div class="split" style="grid-template-columns:380px 1fr">
+                <form class="box" id="promoForm">
+                    <h3>Rabaty</h3>
+                    <div class="grid2">
+                        <div class="field"><label>Rabat w dzień bez pogody (%)</label><input name="weatherDiscountPct" type="number" min="0" max="90" step="0.5" value="${esc(p.weatherDiscountPct)}"></div>
+                        <div class="field"><label>Rabat ilościowy (%)</label><input name="volumeDiscountPct" type="number" min="0" max="90" step="0.5" value="${esc(p.volumeDiscountPct)}"></div>
+                    </div>
+                    <div class="field"><label>Próg kg jednego smaku (rabat i produkcja)</label><input name="volumeThresholdKg" type="number" min="0" step="0.5" value="${esc(p.volumeThresholdKg)}"></div>
+                    <p class="small muted">Rabaty dotyczą lodów. Jeśli przysługują oba, liczy się wyższy. Wpisz 0, aby wyłączyć rabat.</p>
+                    <h3 style="margin-top:18px">Kiedy „nie ma pogody”</h3>
+                    <div class="grid2">
+                        <div class="field"><label>Temp. maks. poniżej (°C)</label><input name="coldTempC" type="number" step="0.5" value="${esc(p.coldTempC)}"></div>
+                        <div class="field"><label>lub opady od (mm)</label><input name="rainMm" type="number" min="0" step="0.5" value="${esc(p.rainMm)}"></div>
+                    </div>
+                    <div class="field"><label>Miejscowość (do prognozy)</label><input name="city" maxlength="60" value="${esc(p.city)}"></div>
+                    <div class="grid2">
+                        <div class="field"><label>Szer. geogr.</label><input name="lat" type="number" step="0.01" value="${esc(p.lat)}"></div>
+                        <div class="field"><label>Dł. geogr.</label><input name="lon" type="number" step="0.01" value="${esc(p.lon)}"></div>
+                    </div>
+                    <button class="btn btn--gold" type="submit">Zapisz ustawienia</button>
+                </form>
+                <div class="box">
+                    <h3>Kalendarz pogody – 14 dni</h3>
+                    <p class="small muted">${w.forecastAvailable ? `Prognoza: Open-Meteo dla ${esc(p.city)}.` : '<span style="color:var(--berry)">Prognoza niedostępna (brak połączenia z serwisem pogodowym) – liczą się tylko dni ustawione ręcznie.</span>'}
+                        Kliknij „Zła” lub „Dobra”, aby nadpisać prognozę; „Auto” wraca do prognozy.</p>
+                    <div class="wcal">${w.days.map((d) => `
+                        <div class="wday ${d.bad ? 'wday--bad' : ''}">
+                            <div class="wday__date"><strong>${esc(dateFmt(d.date).slice(0, 5))}</strong> <span class="muted">${esc(wd(d.date))}</span></div>
+                            <div class="wday__icon">${weatherIcon(d)}</div>
+                            <div class="small">${d.tmax != null ? `${fmt(d.tmax, 0)}°C · ${fmt(d.precip, 1)} mm` : '<span class="muted">brak prognozy</span>'}</div>
+                            <div class="small muted">${d.override ? 'ustawione ręcznie' : (d.auto == null ? '–' : 'z prognozy')}</div>
+                            <div class="wday__btns">${[['auto', 'Auto'], ['bad', 'Zła'], ['good', 'Dobra']].map(([m, l]) => `<button type="button" class="chip ${(d.override || 'auto') === m ? 'is-on' : ''}" data-day="${esc(d.date)}" data-mode="${m}">${l}</button>`).join('')}</div>
+                        </div>`).join('')}</div>
+                </div>
+            </div>`;
+        $('#promoForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const f = e.target;
+            const body = {};
+            ['weatherDiscountPct', 'volumeDiscountPct', 'volumeThresholdKg', 'coldTempC', 'rainMm', 'lat', 'lon'].forEach((k) => { body[k] = Number(f[k].value); });
+            body.city = f.city.value;
+            try {
+                await api('/api/admin/promo', { method: 'PUT', body, admin: true });
+                await loadPromo();
+                toast('Zapisano ustawienia rabatów.');
+                panelWeather();
+            } catch (err) { toast(err.message, true); }
+        });
+        $$('[data-day]').forEach((b) => b.addEventListener('click', async () => {
+            try {
+                await api(`/api/admin/weather/${encodeURIComponent(b.dataset.day)}`, { method: 'PUT', body: { mode: b.dataset.mode }, admin: true });
+                await loadPromo();
+                panelWeather();
+            } catch (err) { toast(err.message, true); }
+        }));
+    }
+
     // ================= Start =================
     async function loadCatalog() {
         state.catalog = await api('/api/catalog');
     }
 
+    async function loadPromo() {
+        try {
+            state.promo = await api('/api/promo');
+        } catch (err) {
+            state.promo = null;
+        }
+    }
+
     async function init() {
         try {
-            const [settings] = await Promise.all([api('/api/settings'), loadCatalog()]);
+            const [settings] = await Promise.all([api('/api/settings'), loadCatalog(), loadPromo()]);
             state.settings = settings;
             $$('[data-setting]').forEach((el) => { el.textContent = settings[el.dataset.setting] || ''; });
             document.title = `${settings.shopName} – zamówienia`;

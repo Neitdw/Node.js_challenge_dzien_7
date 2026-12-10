@@ -287,6 +287,23 @@ textarea { min-height: 76px; resize: vertical; }
     display: grid; place-items: center; margin: 0 auto 14px; font-size: 40px; font-family: var(--serif);
 }
 
+/* ----- Promocje i pogoda ----- */
+.promo { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 0 0 22px; }
+.promo__item {
+    display: flex; gap: 14px; align-items: center; padding: 14px 18px; border-radius: var(--radius);
+    background: linear-gradient(120deg, #F3F0DE, #FFFCF6); border: 1px solid #DCE3C0;
+}
+.promo__item strong { font-family: var(--serif); font-size: 19px; }
+.promo__icon { font-size: 28px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); border: 1px solid var(--line); flex: none; }
+.sumrow { display: flex; justify-content: space-between; font-size: 14px; padding: 4px 0; color: var(--choco-2); }
+.sumrow--disc { color: var(--pistachio); font-weight: 600; }
+.wcal { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.wday { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #FDF9F1; display: grid; gap: 2px; }
+.wday--bad { background: #EAF0F1; border-color: #BFD5D8; }
+.wday__icon { font-size: 26px; line-height: 1.2; }
+.wday__btns { display: flex; gap: 4px; margin-top: 6px; }
+.wday__btns .chip { padding: 3px 8px; font-size: 12px; }
+
 /* ----- Toast ----- */
 .toast {
     position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 30px); opacity: 0; pointer-events: none;

@@ -43,6 +43,7 @@ lodziarnia/
 ├── server.js                 # start serwera
 ├── lib/app.js                # API (Express) i walidacja
 ├── lib/db.js                 # baza JSON z zapisem atomowym
+├── lib/weather.js            # prognoza (Open-Meteo) + ręczne ustawienia dni
 ├── data/db.seed.json         # dane startowe: surowce, receptury, oferta
 ├── public/                   # front: index.html, css, js, img
 │   └── js/calc.js            # obliczenia wspólne dla serwera i przeglądarki
@@ -56,11 +57,14 @@ lodziarnia/
 |---|---|---|
 | GET | `/api/settings` | dane lodziarni |
 | GET | `/api/catalog` | oferta dla klienta (bez kosztów) |
-| POST | `/api/orders` | złożenie zamówienia (ceny liczy serwer) |
+| GET | `/api/promo` | rabaty i pogoda na 14 dni (dla klienta) |
+| POST | `/api/orders` | złożenie zamówienia (ceny i rabaty liczy serwer) |
 | POST | `/api/admin/login` | sprawdzenie PIN-u |
 | GET/PATCH/DELETE | `/api/admin/orders[/:id]` | zamówienia |
 | GET | `/api/admin/production?statuses=nowe,w_realizacji` | plan produkcji |
 | GET/POST/PUT/DELETE | `/api/admin/products`, `/recipes`, `/ingredients` | oferta, receptury, surowce |
+| GET / PUT | `/api/admin/weather`, `/api/admin/weather/:date` | kalendarz pogody, tryb dnia `auto` / `bad` / `good` |
+| PUT | `/api/admin/promo` | ustawienia rabatów i progów pogody |
 
 Endpointy `/api/admin/*` wymagają nagłówka `x-admin-pin`.
 

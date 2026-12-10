@@ -2,6 +2,7 @@ const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
 const Calc = require('../public/js/calc.js');
+const { createWeather } = require('./weather');
 
 const ALLERGEN_IDS = Calc.ALLERGENS.map((a) => a.id);
 const STATUS_IDS = Calc.STATUSES.map((s) => s.id);
@@ -19,8 +20,11 @@ class HttpError extends Error {
     }
 }
 
-function createApp(db, { adminPin = '1234' } = {}) {
+function createApp(db, { adminPin = '1234', weather = createWeather() } = {}) {
     const app = express();
+    // Uzupełnij brakujące ustawienia (np. w bazie z poprzedniej wersji)
+    db.data.settings.promo = Object.assign({}, Calc.PROMO_DEFAULTS, db.data.settings.promo);
+    db.data.weatherOverrides = db.data.weatherOverrides || {};
     app.use(express.json({ limit: '200kb' }));
     app.use(express.static(path.join(__dirname, '..', 'public')));
 
@@ -65,11 +69,23 @@ function createApp(db, { adminPin = '1234' } = {}) {
         res.json(catalog);
     });
 
+    app.get('/api/promo', wrap(async (req, res) => {
+        const p = D().settings.promo;
+        const w = await weather.days(D());
+        res.json({
+            weatherDiscountPct: p.weatherDiscountPct,
+            volumeDiscountPct: p.volumeDiscountPct,
+            volumeThresholdKg: p.volumeThresholdKg,
+            city: p.city,
+            days: w.days.map((d) => ({ date: d.date, bad: d.bad, tmax: d.tmax, precip: d.precip })),
+        });
+    }));
+
     app.post('/api/orders', wrap(async (req, res) => {
-        const order = buildOrder(req.body || {}, D());
+        const order = await buildOrder(req.body || {}, D(), (date) => weather.isBadDay(D(), date));
         D().orders.push(order);
         await db.save();
-        res.status(201).json({ id: order.id, number: order.number, total: order.total, pickupDate: order.pickupDate });
+        res.status(201).json({ id: order.id, number: order.number, subtotal: order.subtotal, discount: order.discount, total: order.total, pickupDate: order.pickupDate, badWeather: order.badWeather });
     }));
 
     app.post('/api/admin/login', (req, res) => {
@@ -105,10 +121,36 @@ function createApp(db, { adminPin = '1234' } = {}) {
     }));
 
     // Plan produkcji dla wybranych statusów
-    admin.get('/production', (req, res) => {
+    admin.get('/production', wrap(async (req, res) => {
         const statuses = String(req.query.statuses || 'nowe,w_realizacji').split(',');
-        res.json(productionPlan(D(), statuses));
-    });
+        const dates = Array.from(new Set(D().orders.filter((o) => statuses.includes(o.status)).map((o) => o.pickupDate)));
+        const badDates = new Set();
+        for (const d of dates) {
+            // eslint-disable-next-line no-await-in-loop
+            if (await weather.isBadDay(D(), d)) badDates.add(d);
+        }
+        res.json(productionPlan(D(), statuses, badDates));
+    }));
+
+    // Pogoda i rabaty
+    admin.get('/weather', wrap(async (req, res) => {
+        res.json(Object.assign({ promo: D().settings.promo }, await weather.days(D())));
+    }));
+    admin.put('/weather/:date', wrap(async (req, res) => {
+        const date = req.params.date;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new HttpError(400, 'Niepoprawna data.');
+        const mode = req.body && req.body.mode;
+        if (mode === 'bad' || mode === 'good') D().weatherOverrides[date] = mode;
+        else if (mode === 'auto') delete D().weatherOverrides[date];
+        else throw new HttpError(400, 'Tryb: auto, bad lub good.');
+        await db.save();
+        res.json({ date, mode });
+    }));
+    admin.put('/promo', wrap(async (req, res) => {
+        D().settings.promo = cleanPromo(req.body || {});
+        await db.save();
+        res.json(D().settings.promo);
+    }));
 
     // Oferta (pełne dane z kosztami i marżą)
     admin.get('/products', (req, res) => {
@@ -226,7 +268,7 @@ function localDate(offsetDays = 0) {
 }
 
 /** Buduje zamówienie z danych klienta. Ceny zawsze liczone po stronie serwera. */
-function buildOrder(body, data) {
+async function buildOrder(body, data, isBadDay = async () => false) {
     const c = body.customer || {};
     const customer = {
         name: str(c.name, 120),
@@ -270,10 +312,12 @@ function buildOrder(body, data) {
             kg: p.category === 'lody' ? Number(v.kg) : 0,
             qty,
             unitPrice,
-            total: Calc.round(unitPrice * qty),
             note: str(it.note, 200),
         };
     });
+
+    const badWeather = await isBadDay(pickupDate);
+    const priced = Calc.applyDiscounts(items, { promo: data.settings.promo, badWeather });
 
     const year = new Date().getFullYear();
     const sameYear = data.orders.filter((o) => String(o.number).includes(`/${year}/`)).length;
@@ -288,13 +332,21 @@ function buildOrder(body, data) {
         delivery,
         pickupDate,
         notes: str(body.notes, 1000),
-        items,
-        total: Calc.round(items.reduce((s, i) => s + i.total, 0)),
+        badWeather,
+        items: priced.lines.map((l) => ({
+            productId: l.productId, name: l.name, variantId: l.variantId, variantLabel: l.variantLabel, kg: l.kg,
+            qty: l.qty, unitPrice: l.unitPrice, total: l.total,
+            discountPct: l.discountPct, discountReason: l.discountReason, discount: l.discount, note: l.note,
+        })),
+        subtotal: priced.subtotal,
+        discount: priced.discount,
+        total: priced.total,
     };
 }
 
 /** Ile kg każdego smaku i ile surowców potrzeba na zamówienia o podanych statusach. */
-function productionPlan(data, statuses) {
+function productionPlan(data, statuses, badDates = new Set()) {
+    const threshold = Number((data.settings.promo || {}).volumeThresholdKg) || 0;
     const ingredientsById = Calc.indexById(data.ingredients);
     const recipesById = Calc.indexById(data.recipes);
     const productsById = Calc.indexById(data.products);
@@ -306,9 +358,10 @@ function productionPlan(data, statuses) {
         const p = productsById[it.productId];
         if (it.kg > 0) {
             const f = flavors[it.productId] || (flavors[it.productId] = {
-                productId: it.productId, name: it.name, recipeId: p ? p.recipeId : null, kg: 0, orders: new Set(),
+                productId: it.productId, name: it.name, recipeId: p ? p.recipeId : null, kg: 0, orders: new Set(), badKg: 0,
             });
             f.kg += it.kg * it.qty;
+            if (badDates.has(o.pickupDate)) f.badKg += it.kg * it.qty;
             f.orders.add(o.number);
         } else {
             const key = `${it.productId}|${it.variantId}`;
@@ -330,11 +383,24 @@ function productionPlan(data, statuses) {
                 cost += c;
             });
         }
-        return { productId: f.productId, name: f.name, kg: Calc.round(f.kg, 2), cost: Calc.round(cost), orders: Array.from(f.orders) };
+        const reasons = [];
+        if (threshold > 0 && f.kg >= threshold) reasons.push(`min. ${threshold} kg`);
+        if (f.badKg > 0) reasons.push('zła pogoda');
+        return {
+            productId: f.productId,
+            name: f.name,
+            kg: Calc.round(f.kg, 2),
+            cost: Calc.round(cost),
+            orders: Array.from(f.orders),
+            ready: threshold <= 0 || reasons.length > 0,
+            reasons,
+            missingKg: threshold > 0 ? Calc.round(Math.max(0, threshold - f.kg), 2) : 0,
+        };
     }).sort((a, b) => b.kg - a.kg);
 
     return {
         statuses,
+        thresholdKg: threshold,
         ordersCount: orders.length,
         flavors: flavorList,
         ingredients: Object.values(needs)
@@ -343,6 +409,27 @@ function productionPlan(data, statuses) {
         materials: Object.values(materials).sort((a, b) => a.name.localeCompare(b.name, 'pl')),
         totalKg: Calc.round(flavorList.reduce((s, f) => s + f.kg, 0), 2),
         totalCost: Calc.round(flavorList.reduce((s, f) => s + f.cost, 0)),
+    };
+}
+
+function cleanPromo(b) {
+    const n = (v, min, max, def) => {
+        const x = num(v);
+        return Number.isFinite(x) && x >= min && x <= max ? x : def;
+    };
+    const d = Calc.PROMO_DEFAULTS;
+    if ([b.weatherDiscountPct, b.volumeDiscountPct].some((v) => !(num(v) >= 0 && num(v) <= 90))) {
+        throw new HttpError(400, 'Rabat musi być liczbą od 0 do 90%.');
+    }
+    return {
+        weatherDiscountPct: num(b.weatherDiscountPct),
+        volumeDiscountPct: num(b.volumeDiscountPct),
+        volumeThresholdKg: n(b.volumeThresholdKg, 0, 1000, d.volumeThresholdKg),
+        coldTempC: n(b.coldTempC, -30, 40, d.coldTempC),
+        rainMm: n(b.rainMm, 0, 200, d.rainMm),
+        city: str(b.city, 60) || d.city,
+        lat: n(b.lat, -90, 90, d.lat),
+        lon: n(b.lon, -180, 180, d.lon),
     };
 }
 

@@ -5,7 +5,17 @@
     "phone": "+48 600 000 000",
     "email": "zamowienia@lodziarnia.example",
     "address": "ul. Słodka 1, 00-001 Warszawa",
-    "minLeadDays": 1
+    "minLeadDays": 1,
+    "promo": {
+      "weatherDiscountPct": 10,
+      "volumeDiscountPct": 10,
+      "volumeThresholdKg": 4,
+      "coldTempC": 18,
+      "rainMm": 2,
+      "city": "Warszawa",
+      "lat": 52.23,
+      "lon": 21.01
+    }
   },
   "ingredients": [
     {
@@ -949,5 +959,6 @@
       ]
     }
   ],
+  "weatherOverrides": {},
   "orders": []
 }
