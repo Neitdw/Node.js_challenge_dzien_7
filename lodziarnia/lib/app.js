@@ -2,6 +2,8 @@ const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
 const Calc = require('../public/js/calc.js');
+const Balance = require('../public/js/balance.js');
+const seed = require('../data/db.seed.json');
 const { createWeather } = require('./weather');
 
 const ALLERGEN_IDS = Calc.ALLERGENS.map((a) => a.id);
@@ -24,6 +26,53 @@ function normalizeData(data) {
     // Uzupełnij brakujące ustawienia (np. w bazie z poprzedniej wersji)
     data.settings.promo = Object.assign({}, Calc.PROMO_DEFAULTS, data.settings.promo);
     data.weatherOverrides = data.weatherOverrides || {};
+    return migrateBalance(data);
+}
+
+/**
+ * Jednorazowa migracja bazy z wersji bez bilansowania: dodaje skład surowców (comp, kind),
+ * nowe surowce i receptury startowe. Nie rusza zamówień ani zmian wprowadzonych przez lodziarnię.
+ * Zwraca true, gdy coś zmieniono (trzeba zapisać).
+ */
+function migrateBalance(data) {
+    data.meta = data.meta || {};
+    if (data.meta.balanceV1) return false;
+    const seedById = Calc.indexById(seed.ingredients);
+    const idMap = {};
+    data.ingredients.forEach((i) => {
+        const s = seedById[i.id];
+        const same = s && s.name === i.name;
+        if (!i.kind) i.kind = same ? s.kind : 'inne';
+        if (!i.comp) i.comp = same ? Object.assign({}, s.comp) : { water: 0, msnf: 0, lactose: 0, pod: 0, pac: 0 };
+    });
+    const nextNum = () => 1 + Math.max(0, ...data.ingredients.map((x) => parseInt(String(x.id).slice(1), 10)).filter((n) => !Number.isNaN(n)));
+    seed.ingredients.forEach((s) => {
+        const byName = data.ingredients.find((i) => i.name.toLowerCase() === s.name.toLowerCase());
+        if (byName) { idMap[s.id] = byName.id; return; }
+        const id = data.ingredients.some((i) => i.id === s.id) ? `i${nextNum()}` : s.id;
+        data.ingredients.push(Object.assign(JSON.parse(JSON.stringify(s)), { id }));
+        idMap[s.id] = id;
+    });
+    const seedRecipes = Calc.indexById(seed.recipes);
+    data.recipes.forEach((r) => {
+        const s = seedRecipes[r.id];
+        if (!r.type) r.type = s && s.name === r.name ? s.type : 'gelato';
+        if (!r.servingTemp) r.servingTemp = -12;
+        if (!r.portionG) r.portionG = 80;
+        r.items.forEach((it) => {
+            if (typeof it.locked !== 'boolean') {
+                const ing = data.ingredients.find((i) => i.id === it.ingredientId);
+                it.locked = !Balance.isAdjustable(ing);
+            }
+        });
+    });
+    seed.recipes.filter((r) => r.starter && !data.recipes.some((x) => x.id === r.id)).forEach((r) => {
+        const copy = JSON.parse(JSON.stringify(r));
+        copy.items.forEach((it) => { it.ingredientId = idMap[it.ingredientId] || it.ingredientId; });
+        data.recipes.push(copy);
+    });
+    data.meta.balanceV1 = true;
+    return true;
 }
 
 function createApp(db, { adminPin = '1234', weather = createWeather(), testMode = false, serveStatic = true } = {}) {
@@ -31,7 +80,9 @@ function createApp(db, { adminPin = '1234', weather = createWeather(), testMode 
     app.use(express.json({ limit: '200kb' }));
     if (serveStatic) app.use(express.static(path.join(__dirname, '..', 'public')));
     app.use('/api', (req, res, next) => {
-        Promise.resolve(db.ready()).then(() => { normalizeData(db.data); next(); }, next);
+        Promise.resolve(db.ready())
+            .then(() => (normalizeData(db.data) ? db.save() : null))
+            .then(() => next(), next);
     });
 
     const D = () => db.data;
@@ -454,7 +505,14 @@ function cleanIngredient(b = {}) {
         const v = num(n[k]);
         nutrition[k] = v >= 0 ? v : 0;
     });
-    return { id: '', name, price, allergens: cleanAllergens(b.allergens), nutrition };
+    const c = b.comp || {};
+    const comp = {};
+    [['water', 0, 100], ['msnf', 0, 100], ['lactose', 0, 100], ['pod', 0, 400], ['pac', 0, 1000]].forEach(([k, min, max]) => {
+        const v = num(c[k]);
+        comp[k] = v >= min && v <= max ? v : 0;
+    });
+    const kind = Balance.KINDS.some((k) => k.id === b.kind) ? b.kind : 'inne';
+    return { id: '', name, price, allergens: cleanAllergens(b.allergens), nutrition, kind, comp };
 }
 
 function cleanRecipe(b = {}, data) {
@@ -462,10 +520,21 @@ function cleanRecipe(b = {}, data) {
     if (!name) throw new HttpError(400, 'Podaj nazwę receptury.');
     const ids = new Set(data.ingredients.map((i) => i.id));
     const items = (Array.isArray(b.items) ? b.items : [])
-        .map((it) => ({ ingredientId: String(it.ingredientId), qty: num(it.qty) }))
+        .map((it) => ({ ingredientId: String(it.ingredientId), qty: num(it.qty), locked: it.locked === true }))
         .filter((it) => ids.has(it.ingredientId) && it.qty > 0);
     if (!items.length) throw new HttpError(400, 'Dodaj co najmniej jeden surowiec z ilością > 0.');
-    return { id: '', name, notes: str(b.notes, 1000), items };
+    const type = Balance.TYPES[b.type] ? b.type : 'gelato';
+    const temp = num(b.servingTemp);
+    const portion = num(b.portionG);
+    return {
+        id: '',
+        name,
+        notes: str(b.notes, 1000),
+        type,
+        servingTemp: temp >= -25 && temp <= -5 ? temp : Balance.TYPES[type].temp,
+        portionG: portion >= 10 && portion <= 1000 ? portion : 80,
+        items,
+    };
 }
 
 function cleanProduct(b = {}, data) {
@@ -500,4 +569,4 @@ function cleanProduct(b = {}, data) {
     return p;
 }
 
-module.exports = { createApp, buildOrder, productionPlan, HttpError };
+module.exports = { createApp, buildOrder, productionPlan, migrateBalance, HttpError };

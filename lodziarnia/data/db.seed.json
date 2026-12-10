@@ -31,6 +31,14 @@
         "carbs": 4.8,
         "sugar": 4.8,
         "protein": 3.2
+      },
+      "kind": "mleko",
+      "comp": {
+        "water": 88,
+        "msnf": 8.7,
+        "lactose": 4.8,
+        "pod": 0.8,
+        "pac": 4.8
       }
     },
     {
@@ -46,6 +54,14 @@
         "carbs": 3.4,
         "sugar": 3.4,
         "protein": 2.4
+      },
+      "kind": "mleko",
+      "comp": {
+        "water": 63.5,
+        "msnf": 6.3,
+        "lactose": 3.4,
+        "pod": 0.5,
+        "pac": 3.4
       }
     },
     {
@@ -59,6 +75,14 @@
         "carbs": 100,
         "sugar": 100,
         "protein": 0
+      },
+      "kind": "cukier",
+      "comp": {
+        "water": 0,
+        "msnf": 0,
+        "lactose": 0,
+        "pod": 100,
+        "pac": 100
       }
     },
     {
@@ -72,6 +96,14 @@
         "carbs": 91,
         "sugar": 91,
         "protein": 0
+      },
+      "kind": "cukier",
+      "comp": {
+        "water": 9,
+        "msnf": 0,
+        "lactose": 0,
+        "pod": 64,
+        "pac": 173
       }
     },
     {
@@ -87,6 +119,14 @@
         "carbs": 52,
         "sugar": 52,
         "protein": 35
+      },
+      "kind": "mleko",
+      "comp": {
+        "water": 3,
+        "msnf": 96,
+        "lactose": 52,
+        "pod": 8.3,
+        "pac": 52
       }
     },
     {
@@ -102,6 +142,14 @@
         "carbs": 3.6,
         "sugar": 0.6,
         "protein": 16
+      },
+      "kind": "jaja",
+      "comp": {
+        "water": 50,
+        "msnf": 0,
+        "lactose": 0,
+        "pod": 0,
+        "pac": 0
       }
     },
     {
@@ -117,6 +165,14 @@
         "carbs": 17,
         "sugar": 8,
         "protein": 21
+      },
+      "kind": "smak",
+      "comp": {
+        "water": 1,
+        "msnf": 0,
+        "lactose": 0,
+        "pod": 5,
+        "pac": 5
       }
     },
     {
@@ -130,6 +186,14 @@
         "carbs": 11,
         "sugar": 1,
         "protein": 24
+      },
+      "kind": "smak",
+      "comp": {
+        "water": 3,
+        "msnf": 0,
+        "lactose": 0,
+        "pod": 0,
+        "pac": 0
       }
     },
     {
@@ -145,6 +209,14 @@
         "carbs": 36,
         "sugar": 29,
         "protein": 8
+      },
+      "kind": "smak",
+      "comp": {
+        "water": 1,
+        "msnf": 0,
+        "lactose": 0,
+        "pod": 29,
+        "pac": 29
       }
     },
     {
@@ -158,6 +230,14 @@
         "carbs": 13,
         "sugar": 13,
         "protein": 0.1
+      },
+      "kind": "smak",
+      "comp": {
+        "water": 25,
+        "msnf": 0,
+        "lactose": 0,
+        "pod": 0,
+        "pac": 0
       }
     },
     {
@@ -171,6 +251,14 @@
         "carbs": 7.7,
         "sugar": 4.9,
         "protein": 0.7
+      },
+      "kind": "owoc",
+      "comp": {
+        "water": 91,
+        "msnf": 0,
+        "lactose": 0,
+        "pod": 5.5,
+        "pac": 8
       }
     },
     {
@@ -184,6 +272,14 @@
         "carbs": 15,
         "sugar": 14,
         "protein": 0.8
+      },
+      "kind": "owoc",
+      "comp": {
+        "water": 83,
+        "msnf": 0,
+        "lactose": 0,
+        "pod": 15,
+        "pac": 21
       }
     },
     {
@@ -197,6 +293,14 @@
         "carbs": 6.9,
         "sugar": 2.5,
         "protein": 0.4
+      },
+      "kind": "owoc",
+      "comp": {
+        "water": 91,
+        "msnf": 0,
+        "lactose": 0,
+        "pod": 3,
+        "pac": 5
       }
     },
     {
@@ -212,6 +316,14 @@
         "carbs": 0.7,
         "sugar": 0.7,
         "protein": 0.7
+      },
+      "kind": "smak",
+      "comp": {
+        "water": 16,
+        "msnf": 1.3,
+        "lactose": 0.7,
+        "pod": 0.1,
+        "pac": 0.7
       }
     },
     {
@@ -225,6 +337,14 @@
         "carbs": 0,
         "sugar": 0,
         "protein": 0
+      },
+      "kind": "smak",
+      "comp": {
+        "water": 0,
+        "msnf": 0,
+        "lactose": 0,
+        "pod": 0,
+        "pac": 585
       }
     },
     {
@@ -238,6 +358,14 @@
         "carbs": 80,
         "sugar": 0,
         "protein": 4.6
+      },
+      "kind": "stabilizator",
+      "comp": {
+        "water": 10,
+        "msnf": 0,
+        "lactose": 0,
+        "pod": 0,
+        "pac": 0
       }
     },
     {
@@ -251,6 +379,207 @@
         "carbs": 0,
         "sugar": 0,
         "protein": 0
+      },
+      "kind": "woda",
+      "comp": {
+        "water": 100,
+        "msnf": 0,
+        "lactose": 0,
+        "pod": 0,
+        "pac": 0
+      }
+    },
+    {
+      "id": "i18",
+      "name": "Inulina z cykorii",
+      "price": 25,
+      "allergens": [],
+      "nutrition": {
+        "kcal": 150,
+        "fat": 0,
+        "carbs": 95,
+        "sugar": 5,
+        "protein": 0
+      },
+      "kind": "cukier",
+      "comp": {
+        "water": 5,
+        "msnf": 0,
+        "lactose": 0,
+        "pod": 10,
+        "pac": 10
+      }
+    },
+    {
+      "id": "i19",
+      "name": "Syrop glukozowy w proszku DE38",
+      "price": 12,
+      "allergens": [],
+      "nutrition": {
+        "kcal": 380,
+        "fat": 0,
+        "carbs": 95,
+        "sugar": 20,
+        "protein": 0
+      },
+      "kind": "cukier",
+      "comp": {
+        "water": 5,
+        "msnf": 0,
+        "lactose": 0,
+        "pod": 23,
+        "pac": 45
+      }
+    },
+    {
+      "id": "i20",
+      "name": "Guma tara",
+      "price": 100,
+      "allergens": [],
+      "nutrition": {
+        "kcal": 200,
+        "fat": 0.5,
+        "carbs": 80,
+        "sugar": 0,
+        "protein": 3
+      },
+      "kind": "stabilizator",
+      "comp": {
+        "water": 10,
+        "msnf": 0,
+        "lactose": 0,
+        "pod": 0,
+        "pac": 0
+      }
+    },
+    {
+      "id": "i21",
+      "name": "Banany",
+      "price": 7,
+      "allergens": [],
+      "nutrition": {
+        "kcal": 89,
+        "fat": 0.3,
+        "carbs": 23,
+        "sugar": 12,
+        "protein": 1.1
+      },
+      "kind": "owoc",
+      "comp": {
+        "water": 75,
+        "msnf": 0,
+        "lactose": 0,
+        "pod": 13,
+        "pac": 18
+      }
+    },
+    {
+      "id": "i22",
+      "name": "Maliny mrożone",
+      "price": 22,
+      "allergens": [],
+      "nutrition": {
+        "kcal": 52,
+        "fat": 0.7,
+        "carbs": 12,
+        "sugar": 4.4,
+        "protein": 1.2
+      },
+      "kind": "owoc",
+      "comp": {
+        "water": 86,
+        "msnf": 0,
+        "lactose": 0,
+        "pod": 5,
+        "pac": 8
+      }
+    },
+    {
+      "id": "i23",
+      "name": "Jabłka (puree)",
+      "price": 5,
+      "allergens": [],
+      "nutrition": {
+        "kcal": 52,
+        "fat": 0.2,
+        "carbs": 14,
+        "sugar": 10,
+        "protein": 0.3
+      },
+      "kind": "owoc",
+      "comp": {
+        "water": 86,
+        "msnf": 0,
+        "lactose": 0,
+        "pod": 11,
+        "pac": 15
+      }
+    },
+    {
+      "id": "i24",
+      "name": "Napój owsiany niesłodzony",
+      "price": 7,
+      "allergens": [
+        "gluten"
+      ],
+      "nutrition": {
+        "kcal": 45,
+        "fat": 1.5,
+        "carbs": 6.7,
+        "sugar": 4,
+        "protein": 1
+      },
+      "kind": "roslinne",
+      "comp": {
+        "water": 89,
+        "msnf": 0,
+        "lactose": 0,
+        "pod": 1.5,
+        "pac": 4
+      }
+    },
+    {
+      "id": "i25",
+      "name": "Mleczko kokosowe 18%",
+      "price": 18,
+      "allergens": [],
+      "nutrition": {
+        "kcal": 180,
+        "fat": 18,
+        "carbs": 3,
+        "sugar": 2,
+        "protein": 1.6
+      },
+      "kind": "roslinne",
+      "comp": {
+        "water": 76,
+        "msnf": 0,
+        "lactose": 0,
+        "pod": 2,
+        "pac": 2
+      }
+    },
+    {
+      "id": "i26",
+      "name": "Pasta z orzechów laskowych 100%",
+      "price": 95,
+      "allergens": [
+        "orzechy"
+      ],
+      "nutrition": {
+        "kcal": 650,
+        "fat": 61,
+        "carbs": 8,
+        "sugar": 4,
+        "protein": 15
+      },
+      "kind": "smak",
+      "comp": {
+        "water": 1,
+        "msnf": 0,
+        "lactose": 0,
+        "pod": 4,
+        "pac": 4
       }
     }
   ],
@@ -262,33 +591,43 @@
       "items": [
         {
           "ingredientId": "i1",
-          "qty": 2.6
+          "qty": 2.6,
+          "locked": false
         },
         {
           "ingredientId": "i2",
-          "qty": 0.6
+          "qty": 0.6,
+          "locked": false
         },
         {
           "ingredientId": "i3",
-          "qty": 0.55
+          "qty": 0.55,
+          "locked": false
         },
         {
           "ingredientId": "i4",
-          "qty": 0.25
+          "qty": 0.25,
+          "locked": false
         },
         {
           "ingredientId": "i5",
-          "qty": 0.25
+          "qty": 0.25,
+          "locked": false
         },
         {
           "ingredientId": "i7",
-          "qty": 0.5
+          "qty": 0.5,
+          "locked": true
         },
         {
           "ingredientId": "i16",
-          "qty": 0.02
+          "qty": 0.02,
+          "locked": true
         }
-      ]
+      ],
+      "type": "gelato",
+      "servingTemp": -12,
+      "portionG": 80
     },
     {
       "id": "r2",
@@ -297,37 +636,48 @@
       "items": [
         {
           "ingredientId": "i1",
-          "qty": 2.9
+          "qty": 2.9,
+          "locked": false
         },
         {
           "ingredientId": "i2",
-          "qty": 0.4
+          "qty": 0.4,
+          "locked": false
         },
         {
           "ingredientId": "i3",
-          "qty": 0.7
+          "qty": 0.7,
+          "locked": false
         },
         {
           "ingredientId": "i4",
-          "qty": 0.2
+          "qty": 0.2,
+          "locked": false
         },
         {
           "ingredientId": "i8",
-          "qty": 0.25
+          "qty": 0.25,
+          "locked": true
         },
         {
           "ingredientId": "i9",
-          "qty": 0.45
+          "qty": 0.45,
+          "locked": true
         },
         {
           "ingredientId": "i5",
-          "qty": 0.15
+          "qty": 0.15,
+          "locked": false
         },
         {
           "ingredientId": "i16",
-          "qty": 0.02
+          "qty": 0.02,
+          "locked": true
         }
-      ]
+      ],
+      "type": "gelato",
+      "servingTemp": -12,
+      "portionG": 80
     },
     {
       "id": "r3",
@@ -336,37 +686,48 @@
       "items": [
         {
           "ingredientId": "i1",
-          "qty": 2.8
+          "qty": 2.8,
+          "locked": false
         },
         {
           "ingredientId": "i2",
-          "qty": 1
+          "qty": 1,
+          "locked": false
         },
         {
           "ingredientId": "i3",
-          "qty": 0.75
+          "qty": 0.75,
+          "locked": false
         },
         {
           "ingredientId": "i4",
-          "qty": 0.2
+          "qty": 0.2,
+          "locked": false
         },
         {
           "ingredientId": "i5",
-          "qty": 0.2
+          "qty": 0.2,
+          "locked": false
         },
         {
           "ingredientId": "i6",
-          "qty": 0.3
+          "qty": 0.3,
+          "locked": true
         },
         {
           "ingredientId": "i10",
-          "qty": 0.012
+          "qty": 0.012,
+          "locked": true
         },
         {
           "ingredientId": "i16",
-          "qty": 0.02
+          "qty": 0.02,
+          "locked": true
         }
-      ]
+      ],
+      "type": "crema",
+      "servingTemp": -12,
+      "portionG": 80
     },
     {
       "id": "r4",
@@ -375,29 +736,38 @@
       "items": [
         {
           "ingredientId": "i11",
-          "qty": 2.8
+          "qty": 2.8,
+          "locked": true
         },
         {
           "ingredientId": "i17",
-          "qty": 1.1
+          "qty": 1.1,
+          "locked": false
         },
         {
           "ingredientId": "i3",
-          "qty": 0.8
+          "qty": 0.8,
+          "locked": false
         },
         {
           "ingredientId": "i4",
-          "qty": 0.25
+          "qty": 0.25,
+          "locked": false
         },
         {
           "ingredientId": "i13",
-          "qty": 0.1
+          "qty": 0.1,
+          "locked": true
         },
         {
           "ingredientId": "i16",
-          "qty": 0.025
+          "qty": 0.025,
+          "locked": true
         }
-      ]
+      ],
+      "type": "sorbet",
+      "servingTemp": -12,
+      "portionG": 80
     },
     {
       "id": "r5",
@@ -406,33 +776,43 @@
       "items": [
         {
           "ingredientId": "i1",
-          "qty": 2.7
+          "qty": 2.7,
+          "locked": false
         },
         {
           "ingredientId": "i2",
-          "qty": 0.9
+          "qty": 0.9,
+          "locked": false
         },
         {
           "ingredientId": "i3",
-          "qty": 0.95
+          "qty": 0.95,
+          "locked": false
         },
         {
           "ingredientId": "i14",
-          "qty": 0.2
+          "qty": 0.2,
+          "locked": true
         },
         {
           "ingredientId": "i5",
-          "qty": 0.2
+          "qty": 0.2,
+          "locked": false
         },
         {
           "ingredientId": "i15",
-          "qty": 0.025
+          "qty": 0.025,
+          "locked": true
         },
         {
           "ingredientId": "i16",
-          "qty": 0.02
+          "qty": 0.02,
+          "locked": true
         }
-      ]
+      ],
+      "type": "gelato",
+      "servingTemp": -12,
+      "portionG": 80
     },
     {
       "id": "r6",
@@ -441,33 +821,43 @@
       "items": [
         {
           "ingredientId": "i1",
-          "qty": 3
+          "qty": 3,
+          "locked": false
         },
         {
           "ingredientId": "i2",
-          "qty": 0.9
+          "qty": 0.9,
+          "locked": false
         },
         {
           "ingredientId": "i3",
-          "qty": 0.7
+          "qty": 0.7,
+          "locked": false
         },
         {
           "ingredientId": "i4",
-          "qty": 0.2
+          "qty": 0.2,
+          "locked": false
         },
         {
           "ingredientId": "i5",
-          "qty": 0.22
+          "qty": 0.22,
+          "locked": false
         },
         {
           "ingredientId": "i9",
-          "qty": 0.35
+          "qty": 0.35,
+          "locked": true
         },
         {
           "ingredientId": "i16",
-          "qty": 0.02
+          "qty": 0.02,
+          "locked": true
         }
-      ]
+      ],
+      "type": "gelato",
+      "servingTemp": -12,
+      "portionG": 80
     },
     {
       "id": "r7",
@@ -476,29 +866,38 @@
       "items": [
         {
           "ingredientId": "i12",
-          "qty": 3
+          "qty": 3,
+          "locked": true
         },
         {
           "ingredientId": "i17",
-          "qty": 0.9
+          "qty": 0.9,
+          "locked": false
         },
         {
           "ingredientId": "i3",
-          "qty": 0.75
+          "qty": 0.75,
+          "locked": false
         },
         {
           "ingredientId": "i4",
-          "qty": 0.2
+          "qty": 0.2,
+          "locked": false
         },
         {
           "ingredientId": "i13",
-          "qty": 0.08
+          "qty": 0.08,
+          "locked": true
         },
         {
           "ingredientId": "i16",
-          "qty": 0.025
+          "qty": 0.025,
+          "locked": true
         }
-      ]
+      ],
+      "type": "sorbet",
+      "servingTemp": -12,
+      "portionG": 80
     },
     {
       "id": "r8",
@@ -507,23 +906,476 @@
       "items": [
         {
           "ingredientId": "i17",
-          "qty": 2.6
+          "qty": 2.6,
+          "locked": false
         },
         {
           "ingredientId": "i13",
-          "qty": 1
+          "qty": 1,
+          "locked": true
         },
         {
           "ingredientId": "i3",
-          "qty": 1.1
+          "qty": 1.1,
+          "locked": false
         },
         {
           "ingredientId": "i4",
-          "qty": 0.3
+          "qty": 0.3,
+          "locked": false
         },
         {
           "ingredientId": "i16",
-          "qty": 0.03
+          "qty": 0.03,
+          "locked": true
+        }
+      ],
+      "type": "sorbet",
+      "servingTemp": -12,
+      "portionG": 80
+    },
+    {
+      "id": "rs1",
+      "name": "Fior di latte (baza mleczna)",
+      "notes": "Baza do większości smaków mlecznych. Pasteryzacja 85°C, dojrzewanie 4–12 h w 4°C.",
+      "type": "gelato",
+      "servingTemp": -12,
+      "portionG": 80,
+      "starter": true,
+      "items": [
+        {
+          "ingredientId": "i1",
+          "qty": 0.565,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i2",
+          "qty": 0.222,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i3",
+          "qty": 0.153,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i4",
+          "qty": 0.019,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i5",
+          "qty": 0.037,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i16",
+          "qty": 0.004,
+          "locked": 1
+        }
+      ]
+    },
+    {
+      "id": "rs2",
+      "name": "Crema all'uovo (z żółtkami)",
+      "notes": "Żółtka wymieszać z cukrem, dodać do mleka, pasteryzacja 85°C.",
+      "type": "crema",
+      "servingTemp": -12,
+      "portionG": 80,
+      "starter": true,
+      "items": [
+        {
+          "ingredientId": "i1",
+          "qty": 0.505,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i2",
+          "qty": 0.205,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i6",
+          "qty": 0.08,
+          "locked": 1
+        },
+        {
+          "ingredientId": "i3",
+          "qty": 0.158,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i4",
+          "qty": 0.02,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i5",
+          "qty": 0.032,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i16",
+          "qty": 0.003,
+          "locked": 1
+        }
+      ]
+    },
+    {
+      "id": "rs3",
+      "name": "Cioccolato fondente",
+      "notes": "Kakao zagotować z częścią mleka i cukru, czekoladę dodać po pasteryzacji.",
+      "type": "gelato",
+      "servingTemp": -12,
+      "portionG": 80,
+      "starter": true,
+      "items": [
+        {
+          "ingredientId": "i1",
+          "qty": 0.634,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i2",
+          "qty": 0.048,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i3",
+          "qty": 0.124,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i4",
+          "qty": 0.026,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i8",
+          "qty": 0.045,
+          "locked": 1
+        },
+        {
+          "ingredientId": "i9",
+          "qty": 0.06,
+          "locked": 1
+        },
+        {
+          "ingredientId": "i5",
+          "qty": 0.028,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i16",
+          "qty": 0.004,
+          "locked": 1
+        }
+      ]
+    },
+    {
+      "id": "rs4",
+      "name": "Nocciola (orzech laskowy)",
+      "notes": "Pastę dodać do ciepłej bazy (ok. 40°C) i zmiksować.",
+      "type": "gelato",
+      "servingTemp": -12,
+      "portionG": 80,
+      "starter": true,
+      "items": [
+        {
+          "ingredientId": "i1",
+          "qty": 0.682,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i3",
+          "qty": 0.146,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i4",
+          "qty": 0.022,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i5",
+          "qty": 0.03,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i26",
+          "qty": 0.1,
+          "locked": 1
+        },
+        {
+          "ingredientId": "i16",
+          "qty": 0.004,
+          "locked": 1
+        }
+      ]
+    },
+    {
+      "id": "rs5",
+      "name": "Sorbet mango",
+      "notes": "Syrop (woda + cukry + guma) schłodzić, zmiksować z puree i sokiem.",
+      "type": "sorbet",
+      "servingTemp": -12,
+      "portionG": 80,
+      "starter": true,
+      "items": [
+        {
+          "ingredientId": "i12",
+          "qty": 0.55,
+          "locked": 1
+        },
+        {
+          "ingredientId": "i17",
+          "qty": 0.245,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i3",
+          "qty": 0.133,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i19",
+          "qty": 0.092,
+          "locked": false
+        },
+        {
+          "ingredientId": "i13",
+          "qty": 0.015,
+          "locked": 1
+        },
+        {
+          "ingredientId": "i20",
+          "qty": 0.003,
+          "locked": 1
+        }
+      ]
+    },
+    {
+      "id": "rs6",
+      "name": "Sorbet malinowy",
+      "notes": "Maliny przetrzeć przez sito (bez pestek), wymieszać z zimnym syropem.",
+      "type": "sorbet",
+      "servingTemp": -12,
+      "portionG": 80,
+      "starter": true,
+      "items": [
+        {
+          "ingredientId": "i22",
+          "qty": 0.5,
+          "locked": 1
+        },
+        {
+          "ingredientId": "i17",
+          "qty": 0.273,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i3",
+          "qty": 0.206,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i4",
+          "qty": 0.019,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i19",
+          "qty": 0.012,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i20",
+          "qty": 0.004,
+          "locked": 1
+        }
+      ]
+    },
+    {
+      "id": "rs7",
+      "name": "Sorbet cytrynowy",
+      "notes": "Sok ze świeżych cytryn dodać do zimnego syropu tuż przed kręceniem.",
+      "type": "sorbet",
+      "servingTemp": -12,
+      "portionG": 80,
+      "starter": true,
+      "items": [
+        {
+          "ingredientId": "i13",
+          "qty": 0.25,
+          "locked": 1
+        },
+        {
+          "ingredientId": "i17",
+          "qty": 0.478,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i3",
+          "qty": 0.245,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i4",
+          "qty": 0.0049,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i19",
+          "qty": 0.052,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i20",
+          "qty": 0.005,
+          "locked": 1
+        }
+      ]
+    },
+    {
+      "id": "rs8",
+      "name": "Wegańska czekolada (owies + kokos)",
+      "notes": "Bez nabiału. Uwaga: napój owsiany zawiera gluten – dla bezglutenowej wersji użyj certyfikowanego.",
+      "type": "vegan",
+      "servingTemp": -12,
+      "portionG": 80,
+      "starter": true,
+      "items": [
+        {
+          "ingredientId": "i24",
+          "qty": 0.491,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i25",
+          "qty": 0.266,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i3",
+          "qty": 0.141,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i4",
+          "qty": 0.042,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i8",
+          "qty": 0.05,
+          "locked": 1
+        },
+        {
+          "ingredientId": "i20",
+          "qty": 0.004,
+          "locked": 1
+        }
+      ]
+    },
+    {
+      "id": "rs9",
+      "name": "Owocowe gelato: banan, mango, jabłko",
+      "notes": "Owoce zmiksować z zimną bazą tuż przed kręceniem.",
+      "type": "gelato",
+      "servingTemp": -13,
+      "portionG": 80,
+      "starter": true,
+      "items": [
+        {
+          "ingredientId": "i1",
+          "qty": 0.27,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i2",
+          "qty": 0.235,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i3",
+          "qty": 0.113,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i4",
+          "qty": 0.024,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i5",
+          "qty": 0.061,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i18",
+          "qty": 0.0028,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i20",
+          "qty": 0.0014,
+          "locked": 1
+        },
+        {
+          "ingredientId": "i21",
+          "qty": 0.1,
+          "locked": 1
+        },
+        {
+          "ingredientId": "i12",
+          "qty": 0.1,
+          "locked": 1
+        },
+        {
+          "ingredientId": "i23",
+          "qty": 0.1,
+          "locked": 1
+        }
+      ]
+    },
+    {
+      "id": "rs10",
+      "name": "Śmietankowe na wynos (−18°C)",
+      "notes": "Wersja do kubków z zamrażarki: więcej dekstrozy, żeby dało się nabrać łyżeczką od razu.",
+      "type": "gelato",
+      "servingTemp": -18,
+      "portionG": 80,
+      "starter": true,
+      "items": [
+        {
+          "ingredientId": "i1",
+          "qty": 0.545,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i2",
+          "qty": 0.191,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i3",
+          "qty": 0.084,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i4",
+          "qty": 0.127,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i5",
+          "qty": 0.039,
+          "locked": 0
+        },
+        {
+          "ingredientId": "i16",
+          "qty": 0.004,
+          "locked": 1
         }
       ]
     }

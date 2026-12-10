@@ -1,4 +1,4 @@
-/* global Calc */
+/* global Calc, Balance */
 (() => {
     'use strict';
 
@@ -498,6 +498,7 @@
         ['produkcja', 'Plan produkcji'],
         ['oferta', 'Oferta i marże'],
         ['receptury', 'Receptury'],
+        ['kalkulator', 'Ile tracisz?'],
         ['surowce', 'Surowce'],
         ['pogoda', 'Pogoda i rabaty'],
     ];
@@ -517,7 +518,7 @@
             sessionStorage.removeItem('adminPin');
             location.hash = '#/sklep';
         });
-        const renderers = { zamowienia: panelOrders, produkcja: panelProduction, oferta: panelProducts, receptury: panelRecipes, surowce: panelIngredients, pogoda: panelWeather };
+        const renderers = { zamowienia: panelOrders, produkcja: panelProduction, oferta: panelProducts, receptury: panelRecipes, kalkulator: panelLoss, surowce: panelIngredients, pogoda: panelWeather };
         renderers[tab]().catch((err) => {
             if (state.pin) $('#panelBody').innerHTML = `<div class="empty">${esc(err.message)}</div>`;
         });
@@ -859,7 +860,37 @@
         }
     }
 
-    // ----- Receptury -----
+    // ----- Receptury (bilansowanie) -----
+    const TYPE_IDS = Object.keys(Balance.TYPES);
+    const gramsLabel = (g) => (g >= 10 ? fmt(g, 0) : fmt(g, 1));
+
+    function barHtml({ label, value, min, max, status, unit = '' }) {
+        const span = Math.max(max - min, 1);
+        const lo = min - span;
+        const hi = max + span;
+        const pos = (v) => Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100));
+        return `<div class="bal__row">
+            <div class="bal__label">${esc(label)}</div>
+            <div class="mbar">
+                <div class="mbar__zone" style="left:${pos(min)}%;width:${pos(max) - pos(min)}%"></div>
+                <span class="mbar__lim" style="left:${pos(min)}%">${fmt(min, 1)}</span>
+                <span class="mbar__lim mbar__lim--r" style="left:${pos(max)}%">${fmt(max, 1)}</span>
+                <div class="mbar__mark is-${status}" style="left:${pos(value)}%"></div>
+            </div>
+            <div class="bal__val is-${status}">${fmt(value, 1)}${unit}</div>
+        </div>`;
+    }
+
+    function plasticityHtml(p, temp) {
+        const pos = Math.max(0, Math.min(100, ((p.softness + 8) / 16) * 100));
+        return `<div class="plast">
+            <div class="plast__head"><strong>Plastyczność w ${temp}°C</strong><span class="bal__val is-${p.status}">${esc(p.label)}</span></div>
+            <div class="plast__bar"><span>twarde</span><span>miękkie</span>
+                <div class="plast__zone"></div><div class="mbar__mark is-${p.status}" style="left:${pos}%"></div></div>
+            <div class="small muted">PAC ${fmt(p.pac, 1)} · cel ${p.target} dla ${temp}°C</div>
+        </div>`;
+    }
+
     async function panelRecipes() {
         const [recipes, ingredients, products] = await Promise.all([
             api('/api/admin/recipes', { admin: true }),
@@ -869,46 +900,65 @@
         const ingById = Calc.indexById(ingredients);
         if (state.recipeId !== 'new' && !recipes.some((r) => r.id === state.recipeId)) state.recipeId = recipes[0] ? recipes[0].id : 'new';
 
+        const groups = TYPE_IDS.map((t) => [t, recipes.filter((r) => (r.type || 'gelato') === t)]).filter(([, l]) => l.length);
         $('#panelBody').innerHTML = `
             <div class="split">
                 <div class="box">
                     <div class="toolbar" style="margin-bottom:8px"><h3 style="margin:0">Receptury</h3><button class="btn btn--gold btn--sm" id="newRecipe">+ Nowa</button></div>
-                    <ul class="list">${recipes.map((r) => `<li><button data-r="${esc(r.id)}" class="${r.id === state.recipeId ? 'is-active' : ''}"><span>${esc(r.name)}</span><span class="muted small nowrap">${pln(r.stats.costPerKg)}/kg</span></button></li>`).join('')}</ul>
+                    ${groups.map(([t, list]) => `<div class="list-group">${esc(Balance.TYPES[t].label)}</div>
+                        <ul class="list">${list.map((r) => `<li><button data-r="${esc(r.id)}" class="${r.id === state.recipeId ? 'is-active' : ''}"><span>${esc(r.name)}${r.starter ? ' <span class="pill">startowa</span>' : ''}</span><span class="muted small nowrap">${pln(r.stats.costPerKg)}/kg</span></button></li>`).join('')}</ul>`).join('')}
+                    <p class="small muted" style="margin-top:12px">Receptury „startowe” to gotowe, zbilansowane bazy – skopiuj i dopasuj do swoich surowców.</p>
                 </div>
                 <div class="box" id="recipeEditor"></div>
             </div>`;
         $('#newRecipe').addEventListener('click', () => { state.recipeId = 'new'; panelRecipes(); });
         $$('[data-r]').forEach((b) => b.addEventListener('click', () => { state.recipeId = b.dataset.r; panelRecipes(); }));
 
-        const recipe = state.recipeId === 'new'
-            ? { id: null, name: '', notes: '', items: [{ ingredientId: ingredients[0] && ingredients[0].id, qty: 1 }] }
-            : JSON.parse(JSON.stringify(recipes.find((r) => r.id === state.recipeId)));
-        const usedIn = products.filter((p) => p.recipeId === recipe.id);
+        const base = state.recipeId === 'new'
+            ? { id: null, name: '', notes: '', type: 'gelato', servingTemp: -12, portionG: 80, items: [] }
+            : recipes.find((r) => r.id === state.recipeId);
+        // Roboczy stan w gramach
+        const r = {
+            id: base.id,
+            name: base.name,
+            notes: base.notes || '',
+            type: base.type || 'gelato',
+            servingTemp: base.servingTemp || -12,
+            portionG: base.portionG || 80,
+            items: base.items.map((it) => ({ ingredientId: it.ingredientId, g: Calc.round(it.qty * 1000, 1), locked: typeof it.locked === 'boolean' ? it.locked : !Balance.isAdjustable(ingById[it.ingredientId]) })),
+        };
+        const usedIn = products.filter((p) => p.recipeId === r.id);
         const ed = $('#recipeEditor');
+        const toQty = () => r.items.map((it) => ({ ingredientId: it.ingredientId, qty: it.g / 1000, locked: it.locked }));
+        const stepFor = (g) => (g >= 100 ? 10 : g >= 10 ? 1 : 0.1);
 
-        const ingOptions = (sel) => ingredients.map((i) => `<option value="${esc(i.id)}" ${i.id === sel ? 'selected' : ''}>${esc(i.name)}</option>`).join('');
         ed.innerHTML = `
-            <form id="rForm">
-                <div class="grid2">
-                    <div class="field"><label>Nazwa receptury *</label><input name="name" required maxlength="120" value="${esc(recipe.name)}"></div>
-                    <div class="field"><label>Przeskaluj do (kg)</label><input name="scale" type="number" min="0.1" step="0.1" value="5"></div>
+            <form id="rForm" autocomplete="off">
+                <div class="field"><label>Nazwa receptury *</label><input name="name" required maxlength="120" value="${esc(r.name)}"></div>
+                <div class="grid3">
+                    <div class="field"><label>Rodzaj lodów</label><select name="type">${TYPE_IDS.map((t) => `<option value="${t}" ${t === r.type ? 'selected' : ''}>${esc(Balance.TYPES[t].label)}</option>`).join('')}</select></div>
+                    <div class="field"><label>Temp. podawania</label><select name="servingTemp">${Balance.TEMPS.map((t) => `<option value="${t.value}" ${t.value === Number(r.servingTemp) ? 'selected' : ''}>${esc(t.label)}</option>`).join('')}</select></div>
+                    <div class="field"><label>Porcja (g)</label><input name="portionG" type="number" min="10" max="1000" step="5" value="${esc(r.portionG)}"></div>
                 </div>
-                <div class="kpis" id="rKpis"></div>
-                <div class="table-scroll"><table class="table table--compact">
-                    <thead><tr><th>Surowiec</th><th class="num">Ilość (kg)</th><th class="num">Cena/kg</th><th class="num">Koszt</th><th class="num">Udział</th><th class="num">Po skalowaniu</th><th></th></tr></thead>
-                    <tbody id="rRows">${recipe.items.map((it) => `<tr>
-                        <td><select data-k="ingredientId">${ingOptions(it.ingredientId)}</select></td>
-                        <td><input data-k="qty" type="number" step="0.001" min="0" value="${esc(it.qty)}" style="width:100px;text-align:right"></td>
-                        <td class="num" data-c="price"></td><td class="num" data-c="cost"></td><td class="num" data-c="share"></td><td class="num" data-c="scaled"></td>
-                        <td><button type="button" class="linkbtn" data-delrow>usuń</button></td></tr>`).join('')}</tbody>
-                </table></div>
-                <button type="button" class="btn btn--ghost btn--sm" id="addRow" style="margin-top:8px">+ surowiec</button>
+                <div class="toolbar">
+                    <button type="button" class="btn btn--gold" id="autoBal">✨ Automatycznie dobierz proporcje</button>
+                    <span class="small muted">Zmienia tylko odblokowane surowce (🔓). Zablokuj 🔒 to, czego ma być dokładnie tyle (owoce, pasty).</span>
+                </div>
+                <div class="ing-list" id="rRows"></div>
+                <div class="toolbar" style="margin-top:10px">
+                    <select id="addIngSel" style="max-width:280px"><option value="">+ dodaj surowiec…</option>${ingredients.map((i) => `<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('')}</select>
+                    <span class="spacer"></span>
+                    <label class="small muted nowrap">Przelicz wsad na <input id="scaleKg" type="number" min="0.1" step="0.1" value="5" style="width:70px"> kg</label>
+                    <button type="button" class="btn btn--ghost btn--sm" id="scaleBtn">Przelicz</button>
+                </div>
+                <div class="costline" id="rCost"></div>
+                <div class="bal" id="rBal"></div>
                 <div class="grid2" style="margin-top:18px;gap:20px">
                     <div>
                         <h4>Alergeny (automatycznie)</h4>
                         <div id="rAllergens"></div>
                         <h4 style="margin-top:14px">Notatki technologiczne</h4>
-                        <textarea name="notes" maxlength="1000">${esc(recipe.notes)}</textarea>
+                        <textarea name="notes" maxlength="1000">${esc(r.notes)}</textarea>
                     </div>
                     <div>
                         <h4>Wartości odżywcze w 100 g</h4>
@@ -918,74 +968,220 @@
                 ${usedIn.length ? `<p class="small muted" style="margin-top:12px">Używana w: ${usedIn.map((p) => `${esc(p.name)} (${pln(p.pricePerKg)}/kg)`).join(', ')}</p>` : ''}
                 <div class="toolbar" style="margin-top:16px">
                     <button class="btn btn--gold" type="submit">Zapisz recepturę</button>
-                    ${recipe.id ? '<button class="btn btn--danger btn--sm" type="button" id="rDelete">Usuń</button>' : ''}
+                    ${r.id ? '<button class="btn btn--ghost btn--sm" type="button" id="rCopy">Zapisz jako kopię</button>' : ''}
+                    ${r.id ? '<button class="btn btn--danger btn--sm" type="button" id="rDelete">Usuń</button>' : ''}
                 </div>
             </form>`;
 
         const form = $('#rForm');
-        const read = () => $$('#rRows tr').map((tr) => ({
-            ingredientId: $('[data-k=ingredientId]', tr).value,
-            qty: Number($('[data-k=qty]', tr).value) || 0,
-        }));
+        const drawRows = () => {
+            const total = r.items.reduce((s, it) => s + it.g, 0);
+            $('#rRows').innerHTML = r.items.length ? r.items.map((it, i) => {
+                const ing = ingById[it.ingredientId] || { name: '?', price: 0 };
+                return `<div class="ing-row" data-i="${i}">
+                    <button type="button" class="lock ${it.locked ? 'is-on' : ''}" data-lock title="${it.locked ? 'Zablokowany – auto-dobór go nie zmienia' : 'Odblokowany – auto-dobór może go zmieniać'}">${it.locked ? '🔒' : '🔓'}</button>
+                    <div class="ing-row__name"><strong>${esc(ing.name)}</strong>
+                        <span class="small muted">${pln((it.g / 1000) * ing.price)} (${pln(ing.price)}/kg)</span></div>
+                    <div class="stepper">
+                        <button type="button" data-step="-1" aria-label="mniej">−</button>
+                        <label><input data-g type="number" min="0" step="any" value="${it.g}" aria-label="gramy"><span>g</span></label>
+                        <button type="button" data-step="1" aria-label="więcej">+</button>
+                    </div>
+                    <div class="ing-row__share">${total ? fmt((it.g / total) * 100, 1) : 0}%</div>
+                    <button type="button" class="linkbtn" data-del aria-label="usuń">✕</button>
+                </div>`;
+            }).join('') : '<div class="empty">Dodaj surowce z listy poniżej.</div>';
+        };
         const recalc = () => {
-            const items = read();
+            const items = toQty();
             const stats = Calc.recipeStats({ items }, ingById);
-            const target = Number(form.scale.value) || 0;
-            const factor = stats.yieldKg > 0 ? target / stats.yieldKg : 0;
-            $$('#rRows tr').forEach((tr, i) => {
-                const it = items[i];
+            const a = Balance.analyze({ type: r.type, servingTemp: r.servingTemp, items }, ingById);
+            const total = r.items.reduce((s, it) => s + it.g, 0);
+            $$('#rRows .ing-row').forEach((row) => {
+                const it = r.items[row.dataset.i];
+                $('.ing-row__share', row).textContent = `${total ? fmt((it.g / total) * 100, 1) : 0}%`;
                 const ing = ingById[it.ingredientId] || { price: 0 };
-                $('[data-c=price]', tr).textContent = pln(ing.price);
-                $('[data-c=cost]', tr).textContent = pln(it.qty * ing.price);
-                $('[data-c=share]', tr).textContent = stats.yieldKg ? `${fmt((it.qty / stats.yieldKg) * 100, 1)}%` : '–';
-                $('[data-c=scaled]', tr).textContent = `${fmt(it.qty * factor, 3)} kg`;
+                $('.ing-row__name .small', row).textContent = `${pln((it.g / 1000) * ing.price)} (${pln(ing.price)}/kg)`;
             });
             const price = usedIn[0] ? usedIn[0].pricePerKg : 0;
-            $('#rKpis').innerHTML = `
-                <div class="kpi"><div class="kpi__label">Wsad</div><div class="kpi__value">${fmt(stats.yieldKg, 3)} kg</div></div>
-                <div class="kpi"><div class="kpi__label">Koszt wsadu</div><div class="kpi__value">${pln(stats.cost)}</div></div>
-                <div class="kpi"><div class="kpi__label">Koszt 1 kg</div><div class="kpi__value">${pln(stats.costPerKg)}</div></div>
-                <div class="kpi"><div class="kpi__label">${price ? 'Food cost' : 'Koszt 100 g'}</div><div class="kpi__value">${price ? `${fmt((stats.costPerKg / price) * 100, 1)}%` : pln(stats.costPerKg / 10)}</div></div>`;
-            $('#rAllergens').innerHTML = allergenTags(stats.allergens);
+            const portion = Number(r.portionG) || 80;
+            $('#rCost').innerHTML = `
+                <div><span class="muted">Wsad</span><strong>${gramsLabel(total)} g</strong></div>
+                <div><span class="muted">Koszt</span><strong class="gold">${pln(stats.costPerKg)} <small>/ kg</small></strong></div>
+                <div><span class="muted">Porcja ${portion} g</span><strong>${pln((stats.costPerKg * portion) / 1000)}</strong></div>
+                <div><span class="muted">${price ? 'Food cost' : 'Porcji z wsadu'}</span><strong>${price ? `${fmt((stats.costPerKg / price) * 100, 1)}%` : fmt(Math.floor(total / portion), 0)}</strong></div>
+                <div><span class="muted">kcal / porcja</span><strong>${fmt((stats.nutrition.kcal * portion) / 100, 0)}</strong></div>`;
+            $('#rBal').innerHTML = `
+                ${plasticityHtml(a.plasticity, a.temp)}
+                <div class="bal__rows">${a.metrics.map(barHtml).join('')}</div>
+                <ul class="hints">${a.hints.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>`;
+            $('#rAllergens').innerHTML = stats.allergens.length ? allergenTags(stats.allergens) : '<span class="muted">brak</span>';
             $('#rNutri').innerHTML = Calc.NUTRIENTS.map((n) => `<tr><td>${n.label}</td><td class="num">${fmt(stats.nutrition[n.id], 1)} ${n.unit}</td></tr>`).join('');
         };
-        form.addEventListener('input', recalc);
-        form.addEventListener('change', recalc);
-        form.addEventListener('click', (e) => {
-            if (e.target.closest('[data-delrow]')) { e.target.closest('tr').remove(); recalc(); }
-        });
-        $('#addRow').addEventListener('click', () => {
-            $('#rRows').insertAdjacentHTML('beforeend', `<tr>
-                <td><select data-k="ingredientId">${ingOptions(ingredients[0] && ingredients[0].id)}</select></td>
-                <td><input data-k="qty" type="number" step="0.001" min="0" value="0.1" style="width:100px;text-align:right"></td>
-                <td class="num" data-c="price"></td><td class="num" data-c="cost"></td><td class="num" data-c="share"></td><td class="num" data-c="scaled"></td>
-                <td><button type="button" class="linkbtn" data-delrow>usuń</button></td></tr>`);
+        const redraw = () => { drawRows(); recalc(); };
+
+        form.type.addEventListener('change', () => {
+            r.type = form.type.value;
+            const def = Balance.TYPES[r.type].temp;
+            if (Number(r.servingTemp) !== -18) { r.servingTemp = def; form.servingTemp.value = String(def); }
             recalc();
         });
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const body = { name: form.name.value, notes: form.notes.value, items: read() };
+        form.servingTemp.addEventListener('change', () => { r.servingTemp = Number(form.servingTemp.value); recalc(); });
+        form.portionG.addEventListener('input', () => { r.portionG = Number(form.portionG.value) || 80; recalc(); });
+        $('#rRows').addEventListener('input', (e) => {
+            const row = e.target.closest('.ing-row');
+            if (!row || !e.target.matches('[data-g]')) return;
+            r.items[row.dataset.i].g = Math.max(0, Number(e.target.value) || 0);
+            recalc();
+        });
+        $('#rRows').addEventListener('click', (e) => {
+            const row = e.target.closest('.ing-row');
+            if (!row) return;
+            const it = r.items[row.dataset.i];
+            const step = e.target.closest('[data-step]');
+            if (step) {
+                const s = stepFor(it.g) * Number(step.dataset.step);
+                it.g = Math.max(0, Calc.round(it.g + s, 1));
+                $('[data-g]', row).value = it.g;
+                recalc();
+            } else if (e.target.closest('[data-lock]')) {
+                it.locked = !it.locked;
+                drawRows(); recalc();
+            } else if (e.target.closest('[data-del]')) {
+                r.items.splice(Number(row.dataset.i), 1);
+                redraw();
+            }
+        });
+        $('#addIngSel').addEventListener('change', (e) => {
+            const id = e.target.value;
+            if (!id) return;
+            const ing = ingById[id];
+            r.items.push({ ingredientId: id, g: ing.kind === 'stabilizator' ? 4 : 50, locked: !Balance.isAdjustable(ing) });
+            e.target.value = '';
+            redraw();
+        });
+        $('#autoBal').addEventListener('click', () => {
+            const res = Balance.autoBalance({ type: r.type, servingTemp: r.servingTemp, items: toQty() }, ingById);
+            if (res.reason) return toast(res.reason, true);
+            res.items.forEach((it, i) => { r.items[i].g = Calc.round(it.qty * 1000, it.qty < 0.01 ? 1 : 0); });
+            redraw();
+            const a = Balance.analyze({ type: r.type, servingTemp: r.servingTemp, items: toQty() }, ingById);
+            const off = a.metrics.filter((m) => m.status !== 'ok').length + (a.plasticity.status === 'ok' ? 0 : 1);
+            toast(off ? 'Dobrano najlepiej, jak się da z tych surowców – zobacz podpowiedzi pod wykresem.' : 'Gotowe – receptura zbilansowana.');
+        });
+        $('#scaleBtn').addEventListener('click', () => {
+            const target = Number($('#scaleKg').value) * 1000;
+            const total = r.items.reduce((s, it) => s + it.g, 0);
+            if (!(target > 0) || !total) return;
+            r.items.forEach((it) => { it.g = Calc.round((it.g * target) / total, 1); });
+            redraw();
+            toast(`Przeliczono na ${fmt(target / 1000, 2)} kg.`);
+        });
+
+        const save = async (asCopy) => {
+            if (!form.reportValidity()) return;
+            const body = {
+                name: asCopy ? `${form.name.value} (kopia)` : form.name.value,
+                notes: form.notes.value,
+                type: r.type,
+                servingTemp: r.servingTemp,
+                portionG: r.portionG,
+                items: toQty().filter((it) => it.qty > 0),
+            };
+            const isNew = asCopy || !r.id;
             try {
-                const saved = await api(recipe.id ? `/api/admin/recipes/${encodeURIComponent(recipe.id)}` : '/api/admin/recipes',
-                    { method: recipe.id ? 'PUT' : 'POST', body, admin: true });
+                const saved = await api(isNew ? '/api/admin/recipes' : `/api/admin/recipes/${encodeURIComponent(r.id)}`,
+                    { method: isNew ? 'POST' : 'PUT', body, admin: true });
                 state.recipeId = saved.id;
-                toast('Zapisano recepturę.');
+                toast(asCopy ? 'Zapisano kopię receptury.' : 'Zapisano recepturę.');
                 await loadCatalog();
                 panelRecipes();
             } catch (err) { toast(err.message, true); }
-        });
-        if (recipe.id) {
+        };
+        form.addEventListener('submit', (e) => { e.preventDefault(); save(false); });
+        if (r.id) {
+            $('#rCopy').addEventListener('click', () => save(true));
             $('#rDelete').addEventListener('click', async () => {
-                if (!confirm(`Usunąć recepturę „${recipe.name}”?`)) return;
+                if (!confirm(`Usunąć recepturę „${r.name}”?`)) return;
                 try {
-                    await api(`/api/admin/recipes/${encodeURIComponent(recipe.id)}`, { method: 'DELETE', admin: true });
+                    await api(`/api/admin/recipes/${encodeURIComponent(r.id)}`, { method: 'DELETE', admin: true });
                     state.recipeId = null;
                     toast('Usunięto recepturę.');
                     panelRecipes();
                 } catch (err) { toast(err.message, true); }
             });
         }
-        recalc();
+        redraw();
+    }
+
+    // ----- Kalkulator „ile tracisz” -----
+    async function panelLoss() {
+        const ingredients = await api('/api/admin/ingredients', { admin: true });
+        // Koszt własnych suchych składników zastępujących gotową bazę (typowy skład)
+        const mix = [[/dekstroz/i, 0.35, 7], [/mleko w proszku/i, 0.35, 18], [/syrop glukoz/i, 0.2, 12], [/inulin/i, 0.07, 25], [/stabilizator|guma tara|chleba/i, 0.03, 95]];
+        const own = Calc.round(mix.reduce((s, [re, w, def]) => {
+            const ing = ingredients.find((i) => re.test(i.name));
+            return s + w * (ing ? ing.price : def);
+        }, 0), 2);
+        const saved = JSON.parse(localStorage.getItem('lossCalc') || '{}');
+        const v = Object.assign({ kgPerDay: 60, days: 120, basePrice: 70, doseG: 100, ownPrice: own }, saved);
+        const doses = [50, 100, 150, 250, 300];
+
+        $('#panelBody').innerHTML = `
+            <div class="loss">
+                <div class="box loss__box">
+                    <h3>Ile tracisz na gotowej bazie?</h3>
+                    <p class="small muted">Przesuń suwaki. Porównanie: gotowa baza w proszku kontra własne składniki suche (dekstroza, mleko w proszku, syrop glukozowy, inulina, stabilizator) z cenami z zakładki „Surowce”.</p>
+                    <div class="slider"><label>Dzienna produkcja: <strong id="lv_kg"></strong></label><input type="range" id="l_kg" min="5" max="500" step="1" value="${v.kgPerDay}"></div>
+                    <div class="slider"><label>Liczba dni produkcji w sezonie: <strong id="lv_days"></strong></label><input type="range" id="l_days" min="10" max="365" step="1" value="${v.days}"></div>
+                    <div class="slider"><label>Tyle płacisz za gotową bazę: <strong id="lv_price"></strong></label><input type="range" id="l_price" min="10" max="200" step="1" value="${v.basePrice}"></div>
+                    <div class="slider"><label>Typ bazy (gramów na 1 kg mieszanki): <strong id="lv_dose"></strong></label>
+                        <div class="seg" id="l_dose">${doses.map((d) => `<button type="button" data-d="${d}" class="${d === Number(v.doseG) ? 'is-active' : ''}">${d}</button>`).join('')}</div></div>
+                    <div class="slider"><label>Koszt Twoich składników suchych (zł/kg)</label>
+                        <div class="toolbar"><input type="number" id="l_own" min="0" step="0.1" value="${v.ownPrice}" style="width:110px"><button type="button" class="btn btn--ghost btn--sm" id="l_ownReset">z cen surowców: ${pln(own)}</button></div></div>
+                    <div class="loss__result">
+                        <div class="muted" id="l_word">tracisz</div>
+                        <div class="loss__big" id="l_total"></div>
+                        <div class="loss__kpis" id="l_kpis"></div>
+                    </div>
+                </div>
+                <div class="box">
+                    <h4>Jak to liczymy</h4>
+                    <ul class="hints">
+                        <li>Mieszanka w sezonie = produkcja dziennie × liczba dni.</li>
+                        <li>Gotowa baza = mieszanka × dawka (np. 100 g na każdy kg).</li>
+                        <li>Strata = ilość bazy × (cena gotowej bazy − koszt własnych składników).</li>
+                        <li>Własne receptury bilansujesz w zakładce „Receptury” – przycisk „Automatycznie dobierz proporcje” robi to za Ciebie.</li>
+                    </ul>
+                </div>
+            </div>`;
+        const draw = () => {
+            localStorage.setItem('lossCalc', JSON.stringify(v));
+            const res = Balance.baseLoss(v);
+            $('#lv_kg').textContent = `${v.kgPerDay} kg`;
+            $('#lv_days').textContent = `${v.days} dni`;
+            $('#lv_price').textContent = `${v.basePrice} zł / kg`;
+            $('#lv_dose').textContent = v.doseG;
+            $('#l_word').textContent = res.loss >= 0 ? 'w sezonie tracisz' : 'gotowa baza wychodzi taniej o';
+            $('#l_total').textContent = `${fmt(Math.abs(res.loss), 0)} zł`;
+            $('#l_kpis').innerHTML = `
+                <div><span>dziennie</span><strong>${fmt(Math.abs(res.perDay), 0)} zł</strong></div>
+                <div><span>na 1 kg lodów</span><strong>${pln(Math.abs(res.perKg))}</strong></div>
+                <div><span>gotowej bazy w sezonie</span><strong>${fmt(res.powderKg, 0)} kg</strong></div>`;
+        };
+        $('#l_kg').addEventListener('input', (e) => { v.kgPerDay = Number(e.target.value); draw(); });
+        $('#l_days').addEventListener('input', (e) => { v.days = Number(e.target.value); draw(); });
+        $('#l_price').addEventListener('input', (e) => { v.basePrice = Number(e.target.value); draw(); });
+        $('#l_own').addEventListener('input', (e) => { v.ownPrice = Number(e.target.value) || 0; draw(); });
+        $('#l_ownReset').addEventListener('click', () => { v.ownPrice = own; $('#l_own').value = own; draw(); });
+        $('#l_dose').addEventListener('click', (e) => {
+            const b = e.target.closest('[data-d]');
+            if (!b) return;
+            v.doseG = Number(b.dataset.d);
+            $$('#l_dose button').forEach((x) => x.classList.toggle('is-active', x === b));
+            draw();
+        });
+        draw();
     }
 
     // ----- Surowce -----
@@ -995,13 +1191,14 @@
             <div class="toolbar"><input id="ingSearch" type="search" placeholder="Szukaj surowca…" style="max-width:280px">
                 <button class="btn btn--gold btn--sm" id="addIng">+ Dodaj surowiec</button></div>
             <div class="box table-scroll"><table class="table">
-                <thead><tr><th>Surowiec</th><th class="num">Cena / kg</th><th>Alergeny</th><th class="num">kcal</th><th class="num">Tłuszcz</th><th class="num">Węgl.</th><th class="num">Cukry</th><th class="num">Białko</th><th></th></tr></thead>
+                <thead><tr><th>Surowiec</th><th>Rodzaj</th><th class="num">Cena / kg</th><th>Alergeny</th><th class="num">kcal</th><th class="num">Tłuszcz</th><th class="num">Węgl.</th><th class="num">Cukry</th><th class="num">Białko</th><th></th></tr></thead>
                 <tbody id="ingRows"></tbody>
             </table></div>
             <p class="small muted">Wartości odżywcze podawane na 100 g. Zmiana ceny lub alergenów automatycznie aktualizuje koszty receptur i informacje w ofercie.</p>`;
         const draw = (q = '') => {
             $('#ingRows').innerHTML = ingredients.filter((i) => i.name.toLowerCase().includes(q.toLowerCase())).map((i) => `<tr>
                 <td><strong>${esc(i.name)}</strong></td>
+                <td class="small">${esc(Balance.kindOf(i.kind).label)}</td>
                 <td class="num">${pln(i.price)}</td>
                 <td>${i.allergens.length ? allergenTags(i.allergens) : '<span class="muted">–</span>'}</td>
                 ${['kcal', 'fat', 'carbs', 'sugar', 'protein'].map((k) => `<td class="num">${fmt(i.nutrition[k], 1)}</td>`).join('')}
@@ -1019,7 +1216,8 @@
 
     function ingredientForm(i) {
         const isNew = !i;
-        i = i || { name: '', price: 0, allergens: [], nutrition: { kcal: 0, fat: 0, carbs: 0, sugar: 0, protein: 0 } };
+        i = i || { name: '', price: 0, allergens: [], nutrition: { kcal: 0, fat: 0, carbs: 0, sugar: 0, protein: 0 }, kind: 'inne', comp: {} };
+        const comp = Object.assign({ water: 0, msnf: 0, lactose: 0, pod: 0, pac: 0 }, i.comp);
         openModal(`<form id="iForm" style="padding:28px">
             <h2>${isNew ? 'Nowy surowiec' : 'Edycja surowca'}</h2>
             <div class="grid2">
@@ -1030,6 +1228,12 @@
             <div class="allergen-grid">${Calc.ALLERGENS.map((a) => `<label><input type="checkbox" name="allergens" value="${a.id}" ${i.allergens.includes(a.id) ? 'checked' : ''}>${a.label}</label>`).join('')}</div>
             <h4 style="margin-top:14px">Wartości odżywcze w 100 g</h4>
             <div class="grid3">${Calc.NUTRIENTS.map((n) => `<div class="field"><label>${n.label} (${n.unit})</label><input name="n_${n.id}" type="number" step="0.1" min="0" value="${esc(i.nutrition[n.id])}"></div>`).join('')}</div>
+            <h4 style="margin-top:14px">Do bilansowania receptur</h4>
+            <p class="small muted" style="margin-top:0">Wartości na 100 g. POD – słodycz (cukier = 100), PAC – zmiękczanie (cukier = 100, dekstroza ≈ 190, sól ≈ 585). Znajdziesz je w karcie produktu od dostawcy.</p>
+            <div class="grid3">
+                <div class="field"><label>Rodzaj</label><select name="kind">${Balance.KINDS.map((k) => `<option value="${k.id}" ${k.id === i.kind ? 'selected' : ''}>${esc(k.label)}</option>`).join('')}</select></div>
+                ${[['water', 'Woda (g)'], ['msnf', 'Sucha masa mleka (g)'], ['lactose', 'Laktoza (g)'], ['pod', 'POD (słodycz)'], ['pac', 'PAC (miękkość)']].map(([k, l]) => `<div class="field"><label>${l}</label><input name="c_${k}" type="number" step="0.1" min="0" value="${esc(comp[k])}"></div>`).join('')}
+            </div>
             <div class="toolbar" style="margin-top:12px">
                 <button class="btn btn--gold" type="submit">Zapisz</button>
                 ${isNew ? '' : '<button class="btn btn--danger btn--sm" type="button" id="iDelete">Usuń surowiec</button>'}
@@ -1043,6 +1247,8 @@
                 price: Number(form.price.value),
                 allergens: $$('[name=allergens]:checked', form).map((c) => c.value),
                 nutrition: Object.fromEntries(Calc.NUTRIENTS.map((n) => [n.id, Number(form[`n_${n.id}`].value) || 0])),
+                kind: form.kind.value,
+                comp: Object.fromEntries(['water', 'msnf', 'lactose', 'pod', 'pac'].map((k) => [k, Number(form[`c_${k}`].value) || 0])),
             };
             try {
                 await api(isNew ? '/api/admin/ingredients' : `/api/admin/ingredients/${encodeURIComponent(i.id)}`, { method: isNew ? 'POST' : 'PUT', body, admin: true });

@@ -44,6 +44,25 @@ Aplikacja działa też na Netlify (`netlify.toml`): strona z `public/`, API jako
 - **Receptury:** edytor z kalkulacją na żywo (wsad, koszt wsadu, koszt 1 kg, food cost), skalowaniem do dowolnej masy, automatycznymi alergenami i wartościami odżywczymi.
 - **Surowce:** ceny, 14 alergenów wg UE i wartości odżywcze. Zmiana ceny od razu przelicza receptury i marże.
 
+## Bilansowanie receptur i kalkulator „Ile tracisz?”
+
+W panelu, w zakładce **Receptury**:
+
+- Wybierasz rodzaj lodów: gelato mleczne, lody z jajkiem (crema), sorbet owocowy albo wegańskie. Każdy rodzaj ma własne zakresy docelowe.
+- Wybierasz temperaturę podawania: witryna −11…−14°C, zamrażarka sklepowa −16°C albo kubki na wynos −18°C.
+- Ilości surowców zmieniasz przyciskami **−/+** albo wpisujesz gramy. Przy każdym surowcu widać jego koszt i udział w %.
+- Wykresy pokazują plastyczność (twarde ↔ miękkie, na podstawie PAC i temperatury podawania), słodycz (POD), laktozę, tłuszcz, białko, suchą masę mleka, udział owoców i ciała stałe. Zielone pole to zakres docelowy.
+- Pod wykresami są podpowiedzi prostym językiem, co zmienić (np. „za twarde – zamień część cukru na dekstrozę”).
+- **„Automatycznie dobierz proporcje”** zmienia tylko odblokowane surowce (🔓). Zachowuje masę wsadu i ilości zablokowanych surowców (🔒), np. owoców i past.
+- Widać koszt 1 kg i porcji, kcal na porcję oraz liczbę porcji z wsadu. Wsad można przeliczyć na dowolną liczbę kg.
+- Jest 10 zbilansowanych receptur startowych: fior di latte, crema, czekolada, orzech laskowy, 3 sorbety, wegańska czekolada, owocowe gelato i śmietankowe na wynos −18°C.
+
+W zakładce **Surowce** każdy surowiec ma rodzaj oraz skład do bilansowania na 100 g: woda, sucha masa mleka, laktoza, POD i PAC. Wartości dla nowych surowców podaje karta produktu od dostawcy.
+
+Zakładka **Ile tracisz?** liczy, ile w sezonie kosztuje gotowa baza w proszku w porównaniu z własnymi składnikami suchymi. Bierze pod uwagę produkcję dziennie, liczbę dni, cenę bazy i dawkę (50–300 g na kg). Ceny własnych składników pochodzą z zakładki Surowce.
+
+Istniejąca baza danych, także ta na Netlify, jest uzupełniana jednorazowo i automatycznie: dostaje skład surowców, nowe surowce i receptury startowe. Zamówienia oraz zmiany cen i receptur zrobione przez lodziarnię pozostają bez zmian.
+
 ## Struktura
 
 ```
