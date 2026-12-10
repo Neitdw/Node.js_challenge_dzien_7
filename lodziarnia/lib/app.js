@@ -20,13 +20,19 @@ class HttpError extends Error {
     }
 }
 
-function createApp(db, { adminPin = '1234', weather = createWeather() } = {}) {
-    const app = express();
+function normalizeData(data) {
     // Uzupełnij brakujące ustawienia (np. w bazie z poprzedniej wersji)
-    db.data.settings.promo = Object.assign({}, Calc.PROMO_DEFAULTS, db.data.settings.promo);
-    db.data.weatherOverrides = db.data.weatherOverrides || {};
+    data.settings.promo = Object.assign({}, Calc.PROMO_DEFAULTS, data.settings.promo);
+    data.weatherOverrides = data.weatherOverrides || {};
+}
+
+function createApp(db, { adminPin = '1234', weather = createWeather(), testMode = false, serveStatic = true } = {}) {
+    const app = express();
     app.use(express.json({ limit: '200kb' }));
-    app.use(express.static(path.join(__dirname, '..', 'public')));
+    if (serveStatic) app.use(express.static(path.join(__dirname, '..', 'public')));
+    app.use('/api', (req, res, next) => {
+        Promise.resolve(db.ready()).then(() => { normalizeData(db.data); next(); }, next);
+    });
 
     const D = () => db.data;
     const maps = () => ({
@@ -47,7 +53,7 @@ function createApp(db, { adminPin = '1234', weather = createWeather() } = {}) {
 
     // ---------- Publiczne ----------
 
-    app.get('/api/settings', (req, res) => res.json(D().settings));
+    app.get('/api/settings', (req, res) => res.json(Object.assign({}, D().settings, { testMode })));
 
     app.get('/api/catalog', (req, res) => {
         const { ingredientsById, recipesById } = maps();

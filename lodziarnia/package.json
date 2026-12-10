@@ -10,8 +10,12 @@
     "images": "node scripts/generate-images.js",
     "reset": "node -e \"require('fs').rmSync('data/db.json',{force:true})\""
   },
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
-    "express": "^4.21.2"
+    "@netlify/blobs": "^11.1.13",
+    "express": "^4.21.2",
+    "serverless-http": "^4.0.0"
   }
 }

@@ -1,0 +1,12 @@
+# Wersja testowa na Netlify: strona z public/, API jako funkcja, dane w Netlify Blobs.
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200

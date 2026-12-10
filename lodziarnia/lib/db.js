@@ -67,6 +67,9 @@ class JsonDb {
         this.queue = Promise.resolve();
     }
 
+    // Dane są już w pamięci; wersja w Netlify (BlobDb) wczytuje je tu przy każdym żądaniu.
+    async ready() {}
+
     save() {
         const snapshot = JSON.stringify(this.data, null, 2);
         const tmp = `${this.file}.tmp`;
@@ -85,4 +88,4 @@ class JsonDb {
     }
 }
 
-module.exports = { JsonDb };
+module.exports = { JsonDb, sampleOrders };

@@ -1147,6 +1147,10 @@
             state.settings = settings;
             $$('[data-setting]').forEach((el) => { el.textContent = settings[el.dataset.setting] || ''; });
             document.title = `${settings.shopName} – zamówienia`;
+            if (settings.testMode) {
+                $('#testbar').hidden = false;
+                document.title = `[TEST] ${document.title}`;
+            }
         } catch (err) {
             toast('Nie udało się połączyć z serwerem.', true);
         }

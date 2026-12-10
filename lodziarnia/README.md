@@ -19,6 +19,14 @@ npm start          # http://localhost:3000
 - `npm run reset` przywraca dane startowe: usuwa `data/db.json`, który przy kolejnym starcie powstanie z `data/db.seed.json`.
 - `npm run images` generuje od nowa ilustracje produktów (`public/img/*.svg`).
 
+## Wersja testowa na Netlify
+
+Aplikacja działa też na Netlify (`netlify.toml`): strona z `public/`, API jako funkcja `netlify/functions/api.js`, dane w Netlify Blobs (`lib/blob-db.js`).
+
+- Zmienne środowiskowe projektu: `ADMIN_PIN` (PIN panelu) i `TEST_MODE=1` (pasek „Wersja testowa” u góry strony).
+- Ponowne wdrożenie: uruchom `netlify deploy --prod` w folderze `lodziarnia` albo poproś Claude o wdrożenie.
+- Wszystkie dane (zamówienia, receptury, ustawienia) są w jednym dokumencie w magazynie Blobs. Do testów to wystarcza. Przy prawdziwym ruchu warto przejść na bazę danych (np. Netlify Database).
+
 ## Co potrafi
 
 ### Dla klienta (zakładka „Oferta”)

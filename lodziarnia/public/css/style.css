@@ -43,6 +43,12 @@ h4 { font-family: var(--serif); font-size: 19px; font-weight: 600; margin: 0 0 8
 .nowrap { white-space: nowrap; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
+/* ----- Pasek wersji testowej ----- */
+.testbar {
+    background: repeating-linear-gradient(-45deg, #B08A3E 0 14px, #A47F35 14px 28px);
+    color: #fff; text-align: center; font-size: 13px; font-weight: 500; letter-spacing: .03em; padding: 6px 12px;
+}
+
 /* ----- Nagłówek ----- */
 .topbar {
     position: sticky; top: 0; z-index: 20;
