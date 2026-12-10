@@ -1,0 +1,11 @@
+# Wersja testowa na Netlify: strona z public/, API jako funkcja, dane w Netlify Blobs.
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  # Zawsze dołączaj bibliotekę magazynu danych do paczki funkcji
+  external_node_modules = ["@netlify/blobs"]
+
+# Ścieżka /api/* jest ustawiona w samej funkcji (export const config).

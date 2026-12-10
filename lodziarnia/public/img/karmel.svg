@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Lody słony karmel w kuwecie">
+<defs>
+  <pattern id="pt-karmel" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 12 Q6 6 12 12 T24 12" stroke="#E6D0AE" stroke-width="1.4" fill="none"/></pattern>
+  <linearGradient id="steel-karmel" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#E9E6E0"/><stop offset=".55" stop-color="#C9C4BB"/><stop offset="1" stop-color="#A8A196"/>
+  </linearGradient>
+  <radialGradient id="glow-karmel" cx=".5" cy=".42" r=".6">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity=".75"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="400" height="300" fill="#F5E8D3"/>
+<rect width="400" height="300" fill="url(#pt-karmel)"/>
+<rect width="400" height="300" fill="url(#glow-karmel)"/>
+<g transform="translate(300 40)"><rect x="6" y="0" width="44" height="10" rx="2" fill="#B08A3E"/><rect x="0" y="10" width="56" height="62" rx="10" fill="#C98A3D" opacity=".9"/><rect x="8" y="30" width="40" height="22" rx="3" fill="#FFFCF6"/><text x="28" y="45" font-family="Georgia, serif" font-size="9" text-anchor="middle" fill="#3A2419">SÓL</text></g>
+<ellipse cx="200" cy="256" rx="160" ry="16" fill="#3A2419" opacity=".14"/>
+<path d="M76 176 L324 176 L306 250 Q304 256 298 256 L102 256 Q96 256 94 250 Z" fill="url(#steel-karmel)"/>
+<path d="M90 200 L310 200" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="2"/>
+<path d="M72 172 Q 96 96 120 114 Q 150 82 180 100 Q 208 78 236 96 Q 264 78 292 120 Q 310 110 328 172 Z" fill="#DDA65F"/>
+<path d="M72 172 Q 96 96 120 114 Q 150 82 180 100 Q 208 78 236 96 Q 264 78 292 120 Q 310 110 328 172 Z" fill="#A9702F" opacity=".18" transform="translate(0 6) scale(1 .98)"/>
+<path d="M98 150 Q150 126 205 140 T304 144" fill="none" stroke="#A9702F" stroke-width="3" stroke-linecap="round" opacity=".55"/><path d="M98 150 Q150 126 205 140 T304 144" fill="none" stroke="#F2CF96" stroke-width="2" stroke-linecap="round" transform="translate(-3 -4)" opacity=".8"/>
+<rect x="64" y="166" width="272" height="14" rx="5" fill="#DCD7CF" stroke="#A8A196" stroke-width="1.5"/>
+<path d="M110 132 Q140 100 165 128 T215 118 T262 112 T296 132" stroke="#8A4E14" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M165 128 q2 18 -2 30" stroke="#8A4E14" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M262 112 q3 22 0 36" stroke="#8A4E14" stroke-width="6" stroke-linecap="round" fill="none"/><rect x="156.3" y="111.4" width="5" height="5" fill="#FFFFFF" stroke="#E8E1D6" transform="rotate(43 156.3 111.4)"/><rect x="236.7" y="100.0" width="5" height="5" fill="#FFFFFF" stroke="#E8E1D6" transform="rotate(67 236.7 100.0)"/><rect x="119.1" y="99.4" width="5" height="5" fill="#FFFFFF" stroke="#E8E1D6" transform="rotate(44 119.1 99.4)"/><rect x="243.5" y="135.6" width="5" height="5" fill="#FFFFFF" stroke="#E8E1D6" transform="rotate(36 243.5 135.6)"/><rect x="171.4" y="109.8" width="5" height="5" fill="#FFFFFF" stroke="#E8E1D6" transform="rotate(51 171.4 109.8)"/><rect x="137.0" y="104.6" width="5" height="5" fill="#FFFFFF" stroke="#E8E1D6" transform="rotate(13 137.0 104.6)"/><rect x="255.1" y="118.9" width="5" height="5" fill="#FFFFFF" stroke="#E8E1D6" transform="rotate(48 255.1 118.9)"/><rect x="199.5" y="111.2" width="5" height="5" fill="#FFFFFF" stroke="#E8E1D6" transform="rotate(17 199.5 111.2)"/><rect x="194.5" y="126.3" width="5" height="5" fill="#FFFFFF" stroke="#E8E1D6" transform="rotate(85 194.5 126.3)"/><rect x="254.2" y="147.8" width="5" height="5" fill="#FFFFFF" stroke="#E8E1D6" transform="rotate(8 254.2 147.8)"/><rect x="229.0" y="125.7" width="5" height="5" fill="#FFFFFF" stroke="#E8E1D6" transform="rotate(32 229.0 125.7)"/><rect x="241.1" y="140.3" width="5" height="5" fill="#FFFFFF" stroke="#E8E1D6" transform="rotate(34 241.1 140.3)"/><rect x="239.8" y="117.1" width="5" height="5" fill="#FFFFFF" stroke="#E8E1D6" transform="rotate(35 239.8 117.1)"/><rect x="222.2" y="123.6" width="5" height="5" fill="#FFFFFF" stroke="#E8E1D6" transform="rotate(1 222.2 123.6)"/>
+</svg>
