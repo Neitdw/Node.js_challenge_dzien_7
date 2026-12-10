@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Produkt">
+<defs>
+  <pattern id="pt-placeholder" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.6" fill="#E2D6C3"/></pattern>
+  <linearGradient id="steel-placeholder" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#E9E6E0"/><stop offset=".55" stop-color="#C9C4BB"/><stop offset="1" stop-color="#A8A196"/>
+  </linearGradient>
+  <radialGradient id="glow-placeholder" cx=".5" cy=".42" r=".6">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity=".75"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="400" height="300" fill="#F2EBDF"/>
+<rect width="400" height="300" fill="url(#pt-placeholder)"/>
+<rect width="400" height="300" fill="url(#glow-placeholder)"/>
+<g transform="translate(200 150)" fill="none" stroke="#B08A3E" stroke-width="4" stroke-linecap="round"><circle cy="-36" r="34"/><path d="M-34 -30 L0 70 L34 -30"/><path d="M-20 0 L14 -24 M-12 24 L22 0"/></g>
+</svg>

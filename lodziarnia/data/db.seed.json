@@ -1,0 +1,953 @@
+{
+  "settings": {
+    "shopName": "Lodziarnia Atelier",
+    "tagline": "Lody rzemieślnicze na indywidualne zamówienie",
+    "phone": "+48 600 000 000",
+    "email": "zamowienia@lodziarnia.example",
+    "address": "ul. Słodka 1, 00-001 Warszawa",
+    "minLeadDays": 1
+  },
+  "ingredients": [
+    {
+      "id": "i1",
+      "name": "Mleko 3,2%",
+      "price": 3.8,
+      "allergens": [
+        "mleko"
+      ],
+      "nutrition": {
+        "kcal": 61,
+        "fat": 3.2,
+        "carbs": 4.8,
+        "sugar": 4.8,
+        "protein": 3.2
+      }
+    },
+    {
+      "id": "i2",
+      "name": "Śmietanka 30%",
+      "price": 16,
+      "allergens": [
+        "mleko"
+      ],
+      "nutrition": {
+        "kcal": 292,
+        "fat": 30,
+        "carbs": 3.4,
+        "sugar": 3.4,
+        "protein": 2.4
+      }
+    },
+    {
+      "id": "i3",
+      "name": "Cukier biały",
+      "price": 4.5,
+      "allergens": [],
+      "nutrition": {
+        "kcal": 400,
+        "fat": 0,
+        "carbs": 100,
+        "sugar": 100,
+        "protein": 0
+      }
+    },
+    {
+      "id": "i4",
+      "name": "Dekstroza",
+      "price": 7,
+      "allergens": [],
+      "nutrition": {
+        "kcal": 365,
+        "fat": 0,
+        "carbs": 91,
+        "sugar": 91,
+        "protein": 0
+      }
+    },
+    {
+      "id": "i5",
+      "name": "Mleko w proszku odtłuszczone",
+      "price": 18,
+      "allergens": [
+        "mleko"
+      ],
+      "nutrition": {
+        "kcal": 360,
+        "fat": 1,
+        "carbs": 52,
+        "sugar": 52,
+        "protein": 35
+      }
+    },
+    {
+      "id": "i6",
+      "name": "Żółtka jaj pasteryzowane",
+      "price": 28,
+      "allergens": [
+        "jaja"
+      ],
+      "nutrition": {
+        "kcal": 322,
+        "fat": 27,
+        "carbs": 3.6,
+        "sugar": 0.6,
+        "protein": 16
+      }
+    },
+    {
+      "id": "i7",
+      "name": "Pasta pistacjowa 100%",
+      "price": 210,
+      "allergens": [
+        "orzechy"
+      ],
+      "nutrition": {
+        "kcal": 600,
+        "fat": 50,
+        "carbs": 17,
+        "sugar": 8,
+        "protein": 21
+      }
+    },
+    {
+      "id": "i8",
+      "name": "Kakao 22-24%",
+      "price": 45,
+      "allergens": [],
+      "nutrition": {
+        "kcal": 400,
+        "fat": 22,
+        "carbs": 11,
+        "sugar": 1,
+        "protein": 24
+      }
+    },
+    {
+      "id": "i9",
+      "name": "Czekolada gorzka 70%",
+      "price": 85,
+      "allergens": [
+        "soja"
+      ],
+      "nutrition": {
+        "kcal": 580,
+        "fat": 42,
+        "carbs": 36,
+        "sugar": 29,
+        "protein": 8
+      }
+    },
+    {
+      "id": "i10",
+      "name": "Laska wanilii Bourbon",
+      "price": 2800,
+      "allergens": [],
+      "nutrition": {
+        "kcal": 288,
+        "fat": 0.1,
+        "carbs": 13,
+        "sugar": 13,
+        "protein": 0.1
+      }
+    },
+    {
+      "id": "i11",
+      "name": "Truskawki mrożone",
+      "price": 14,
+      "allergens": [],
+      "nutrition": {
+        "kcal": 32,
+        "fat": 0.3,
+        "carbs": 7.7,
+        "sugar": 4.9,
+        "protein": 0.7
+      }
+    },
+    {
+      "id": "i12",
+      "name": "Puree z mango Alphonso",
+      "price": 22,
+      "allergens": [],
+      "nutrition": {
+        "kcal": 60,
+        "fat": 0.4,
+        "carbs": 15,
+        "sugar": 14,
+        "protein": 0.8
+      }
+    },
+    {
+      "id": "i13",
+      "name": "Sok z cytryn",
+      "price": 12,
+      "allergens": [],
+      "nutrition": {
+        "kcal": 22,
+        "fat": 0.2,
+        "carbs": 6.9,
+        "sugar": 2.5,
+        "protein": 0.4
+      }
+    },
+    {
+      "id": "i14",
+      "name": "Masło 82%",
+      "price": 42,
+      "allergens": [
+        "mleko"
+      ],
+      "nutrition": {
+        "kcal": 740,
+        "fat": 82,
+        "carbs": 0.7,
+        "sugar": 0.7,
+        "protein": 0.7
+      }
+    },
+    {
+      "id": "i15",
+      "name": "Sól morska",
+      "price": 6,
+      "allergens": [],
+      "nutrition": {
+        "kcal": 0,
+        "fat": 0,
+        "carbs": 0,
+        "sugar": 0,
+        "protein": 0
+      }
+    },
+    {
+      "id": "i16",
+      "name": "Stabilizator (mączka chleba świętojańskiego)",
+      "price": 95,
+      "allergens": [],
+      "nutrition": {
+        "kcal": 200,
+        "fat": 0.5,
+        "carbs": 80,
+        "sugar": 0,
+        "protein": 4.6
+      }
+    },
+    {
+      "id": "i17",
+      "name": "Woda",
+      "price": 0.01,
+      "allergens": [],
+      "nutrition": {
+        "kcal": 0,
+        "fat": 0,
+        "carbs": 0,
+        "sugar": 0,
+        "protein": 0
+      }
+    }
+  ],
+  "recipes": [
+    {
+      "id": "r1",
+      "name": "Pistacja sycylijska",
+      "notes": "Pastę dodać po pasteryzacji, dojrzewanie bazy min. 6 h w 4°C.",
+      "items": [
+        {
+          "ingredientId": "i1",
+          "qty": 2.6
+        },
+        {
+          "ingredientId": "i2",
+          "qty": 0.6
+        },
+        {
+          "ingredientId": "i3",
+          "qty": 0.55
+        },
+        {
+          "ingredientId": "i4",
+          "qty": 0.25
+        },
+        {
+          "ingredientId": "i5",
+          "qty": 0.25
+        },
+        {
+          "ingredientId": "i7",
+          "qty": 0.5
+        },
+        {
+          "ingredientId": "i16",
+          "qty": 0.02
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "name": "Czekolada belgijska 70%",
+      "notes": "Kakao rozprowadzić w ciepłym mleku, czekoladę dodać w 70°C.",
+      "items": [
+        {
+          "ingredientId": "i1",
+          "qty": 2.9
+        },
+        {
+          "ingredientId": "i2",
+          "qty": 0.4
+        },
+        {
+          "ingredientId": "i3",
+          "qty": 0.7
+        },
+        {
+          "ingredientId": "i4",
+          "qty": 0.2
+        },
+        {
+          "ingredientId": "i8",
+          "qty": 0.25
+        },
+        {
+          "ingredientId": "i9",
+          "qty": 0.45
+        },
+        {
+          "ingredientId": "i5",
+          "qty": 0.15
+        },
+        {
+          "ingredientId": "i16",
+          "qty": 0.02
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "name": "Wanilia Bourbon",
+      "notes": "Laski wanilii macerować w bazie przez noc.",
+      "items": [
+        {
+          "ingredientId": "i1",
+          "qty": 2.8
+        },
+        {
+          "ingredientId": "i2",
+          "qty": 1
+        },
+        {
+          "ingredientId": "i3",
+          "qty": 0.75
+        },
+        {
+          "ingredientId": "i4",
+          "qty": 0.2
+        },
+        {
+          "ingredientId": "i5",
+          "qty": 0.2
+        },
+        {
+          "ingredientId": "i6",
+          "qty": 0.3
+        },
+        {
+          "ingredientId": "i10",
+          "qty": 0.012
+        },
+        {
+          "ingredientId": "i16",
+          "qty": 0.02
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "name": "Sorbet truskawkowy",
+      "notes": "Bez nabiału. Syrop schłodzić przed zmiksowaniem z owocami.",
+      "items": [
+        {
+          "ingredientId": "i11",
+          "qty": 2.8
+        },
+        {
+          "ingredientId": "i17",
+          "qty": 1.1
+        },
+        {
+          "ingredientId": "i3",
+          "qty": 0.8
+        },
+        {
+          "ingredientId": "i4",
+          "qty": 0.25
+        },
+        {
+          "ingredientId": "i13",
+          "qty": 0.1
+        },
+        {
+          "ingredientId": "i16",
+          "qty": 0.025
+        }
+      ]
+    },
+    {
+      "id": "r5",
+      "name": "Słony karmel",
+      "notes": "Cukier skarmelizować na sucho do bursztynu, zdeglasować śmietanką.",
+      "items": [
+        {
+          "ingredientId": "i1",
+          "qty": 2.7
+        },
+        {
+          "ingredientId": "i2",
+          "qty": 0.9
+        },
+        {
+          "ingredientId": "i3",
+          "qty": 0.95
+        },
+        {
+          "ingredientId": "i14",
+          "qty": 0.2
+        },
+        {
+          "ingredientId": "i5",
+          "qty": 0.2
+        },
+        {
+          "ingredientId": "i15",
+          "qty": 0.025
+        },
+        {
+          "ingredientId": "i16",
+          "qty": 0.02
+        }
+      ]
+    },
+    {
+      "id": "r6",
+      "name": "Stracciatella",
+      "notes": "Roztopioną czekoladę wlewać cienką strużką na koniec kręcenia.",
+      "items": [
+        {
+          "ingredientId": "i1",
+          "qty": 3
+        },
+        {
+          "ingredientId": "i2",
+          "qty": 0.9
+        },
+        {
+          "ingredientId": "i3",
+          "qty": 0.7
+        },
+        {
+          "ingredientId": "i4",
+          "qty": 0.2
+        },
+        {
+          "ingredientId": "i5",
+          "qty": 0.22
+        },
+        {
+          "ingredientId": "i9",
+          "qty": 0.35
+        },
+        {
+          "ingredientId": "i16",
+          "qty": 0.02
+        }
+      ]
+    },
+    {
+      "id": "r7",
+      "name": "Sorbet mango",
+      "notes": "Bez nabiału, wegański.",
+      "items": [
+        {
+          "ingredientId": "i12",
+          "qty": 3
+        },
+        {
+          "ingredientId": "i17",
+          "qty": 0.9
+        },
+        {
+          "ingredientId": "i3",
+          "qty": 0.75
+        },
+        {
+          "ingredientId": "i4",
+          "qty": 0.2
+        },
+        {
+          "ingredientId": "i13",
+          "qty": 0.08
+        },
+        {
+          "ingredientId": "i16",
+          "qty": 0.025
+        }
+      ]
+    },
+    {
+      "id": "r8",
+      "name": "Sorbet cytrynowy",
+      "notes": "Sok wyciskany na świeżo, dodać skórkę z 5 cytryn.",
+      "items": [
+        {
+          "ingredientId": "i17",
+          "qty": 2.6
+        },
+        {
+          "ingredientId": "i13",
+          "qty": 1
+        },
+        {
+          "ingredientId": "i3",
+          "qty": 1.1
+        },
+        {
+          "ingredientId": "i4",
+          "qty": 0.3
+        },
+        {
+          "ingredientId": "i16",
+          "qty": 0.03
+        }
+      ]
+    }
+  ],
+  "products": [
+    {
+      "id": "p1",
+      "category": "lody",
+      "name": "Pistacja sycylijska",
+      "description": "Intensywna, lekko słona pistacja z Bronte, bez barwników.",
+      "image": "img/pistacja.svg",
+      "recipeId": "r1",
+      "pricePerKg": 95,
+      "active": true,
+      "variants": [
+        {
+          "id": "v05",
+          "label": "Pojemnik 0,5 kg",
+          "kg": 0.5
+        },
+        {
+          "id": "v1",
+          "label": "Pojemnik 1 kg",
+          "kg": 1
+        },
+        {
+          "id": "v25",
+          "label": "Kuweta 2,5 kg",
+          "kg": 2.5
+        },
+        {
+          "id": "v5",
+          "label": "Kuweta 5 kg",
+          "kg": 5
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "category": "lody",
+      "name": "Czekolada belgijska 70%",
+      "description": "Głęboka, gorzka czekolada z nutą kakao.",
+      "image": "img/czekolada.svg",
+      "recipeId": "r2",
+      "pricePerKg": 72,
+      "active": true,
+      "variants": [
+        {
+          "id": "v05",
+          "label": "Pojemnik 0,5 kg",
+          "kg": 0.5
+        },
+        {
+          "id": "v1",
+          "label": "Pojemnik 1 kg",
+          "kg": 1
+        },
+        {
+          "id": "v25",
+          "label": "Kuweta 2,5 kg",
+          "kg": 2.5
+        },
+        {
+          "id": "v5",
+          "label": "Kuweta 5 kg",
+          "kg": 5
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "category": "lody",
+      "name": "Wanilia Bourbon",
+      "description": "Klasyczna baza jajeczna z prawdziwą wanilią z Madagaskaru.",
+      "image": "img/wanilia.svg",
+      "recipeId": "r3",
+      "pricePerKg": 68,
+      "active": true,
+      "variants": [
+        {
+          "id": "v05",
+          "label": "Pojemnik 0,5 kg",
+          "kg": 0.5
+        },
+        {
+          "id": "v1",
+          "label": "Pojemnik 1 kg",
+          "kg": 1
+        },
+        {
+          "id": "v25",
+          "label": "Kuweta 2,5 kg",
+          "kg": 2.5
+        },
+        {
+          "id": "v5",
+          "label": "Kuweta 5 kg",
+          "kg": 5
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "category": "lody",
+      "name": "Sorbet truskawkowy",
+      "description": "70% owoców, bez nabiału i glutenu.",
+      "image": "img/truskawka.svg",
+      "recipeId": "r4",
+      "pricePerKg": 62,
+      "active": true,
+      "variants": [
+        {
+          "id": "v05",
+          "label": "Pojemnik 0,5 kg",
+          "kg": 0.5
+        },
+        {
+          "id": "v1",
+          "label": "Pojemnik 1 kg",
+          "kg": 1
+        },
+        {
+          "id": "v25",
+          "label": "Kuweta 2,5 kg",
+          "kg": 2.5
+        },
+        {
+          "id": "v5",
+          "label": "Kuweta 5 kg",
+          "kg": 5
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "category": "lody",
+      "name": "Słony karmel",
+      "description": "Karmel palony na miejscu, z kryształkami soli morskiej.",
+      "image": "img/karmel.svg",
+      "recipeId": "r5",
+      "pricePerKg": 74,
+      "active": true,
+      "variants": [
+        {
+          "id": "v05",
+          "label": "Pojemnik 0,5 kg",
+          "kg": 0.5
+        },
+        {
+          "id": "v1",
+          "label": "Pojemnik 1 kg",
+          "kg": 1
+        },
+        {
+          "id": "v25",
+          "label": "Kuweta 2,5 kg",
+          "kg": 2.5
+        },
+        {
+          "id": "v5",
+          "label": "Kuweta 5 kg",
+          "kg": 5
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "category": "lody",
+      "name": "Stracciatella",
+      "description": "Śmietankowa baza z chrupiącymi płatkami gorzkiej czekolady.",
+      "image": "img/stracciatella.svg",
+      "recipeId": "r6",
+      "pricePerKg": 70,
+      "active": true,
+      "variants": [
+        {
+          "id": "v05",
+          "label": "Pojemnik 0,5 kg",
+          "kg": 0.5
+        },
+        {
+          "id": "v1",
+          "label": "Pojemnik 1 kg",
+          "kg": 1
+        },
+        {
+          "id": "v25",
+          "label": "Kuweta 2,5 kg",
+          "kg": 2.5
+        },
+        {
+          "id": "v5",
+          "label": "Kuweta 5 kg",
+          "kg": 5
+        }
+      ]
+    },
+    {
+      "id": "p7",
+      "category": "lody",
+      "name": "Sorbet mango",
+      "description": "Słodkie mango Alphonso, wegański.",
+      "image": "img/mango.svg",
+      "recipeId": "r7",
+      "pricePerKg": 66,
+      "active": true,
+      "variants": [
+        {
+          "id": "v05",
+          "label": "Pojemnik 0,5 kg",
+          "kg": 0.5
+        },
+        {
+          "id": "v1",
+          "label": "Pojemnik 1 kg",
+          "kg": 1
+        },
+        {
+          "id": "v25",
+          "label": "Kuweta 2,5 kg",
+          "kg": 2.5
+        },
+        {
+          "id": "v5",
+          "label": "Kuweta 5 kg",
+          "kg": 5
+        }
+      ]
+    },
+    {
+      "id": "p8",
+      "category": "lody",
+      "name": "Sorbet cytrynowy",
+      "description": "Orzeźwiający, ze skórką cytrynową.",
+      "image": "img/cytryna.svg",
+      "recipeId": "r8",
+      "pricePerKg": 58,
+      "active": true,
+      "variants": [
+        {
+          "id": "v05",
+          "label": "Pojemnik 0,5 kg",
+          "kg": 0.5
+        },
+        {
+          "id": "v1",
+          "label": "Pojemnik 1 kg",
+          "kg": 1
+        },
+        {
+          "id": "v25",
+          "label": "Kuweta 2,5 kg",
+          "kg": 2.5
+        },
+        {
+          "id": "v5",
+          "label": "Kuweta 5 kg",
+          "kg": 5
+        }
+      ]
+    },
+    {
+      "id": "m1",
+      "category": "materialy",
+      "name": "Wafle - rożki klasyczne",
+      "description": "Chrupiące rożki waflowe, średnica 50 mm.",
+      "image": "img/rozki.svg",
+      "allergens": [
+        "gluten",
+        "soja"
+      ],
+      "active": true,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "Karton 240 szt.",
+          "price": 89,
+          "cost": 58
+        }
+      ]
+    },
+    {
+      "id": "m2",
+      "category": "materialy",
+      "name": "Rożki kakaowe XL",
+      "description": "Duże rożki kakaowe z polewą w środku.",
+      "image": "img/rozki-kakaowe.svg",
+      "allergens": [
+        "gluten",
+        "soja",
+        "mleko"
+      ],
+      "active": true,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "Karton 120 szt.",
+          "price": 79,
+          "cost": 51
+        }
+      ]
+    },
+    {
+      "id": "m3",
+      "category": "materialy",
+      "name": "Kubeczki papierowe 150 ml",
+      "description": "Kubeczki z nadrukiem w kolorze kremowym, kompostowalne.",
+      "image": "img/kubeczki.svg",
+      "allergens": [],
+      "active": true,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "Opakowanie 100 szt.",
+          "price": 24,
+          "cost": 14
+        },
+        {
+          "id": "v2",
+          "label": "Karton 1000 szt.",
+          "price": 199,
+          "cost": 120
+        }
+      ]
+    },
+    {
+      "id": "m4",
+      "category": "materialy",
+      "name": "Łyżeczki drewniane",
+      "description": "Brzozowe łyżeczki 95 mm, bez plastiku.",
+      "image": "img/lyzeczki.svg",
+      "allergens": [],
+      "active": true,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "Opakowanie 500 szt.",
+          "price": 39,
+          "cost": 22
+        }
+      ]
+    },
+    {
+      "id": "m5",
+      "category": "materialy",
+      "name": "Posypka z gorzkiej czekolady",
+      "description": "Płatki czekolady 70% do dekoracji.",
+      "image": "img/posypka.svg",
+      "allergens": [
+        "soja",
+        "mleko"
+      ],
+      "active": true,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "Słoik 1 kg",
+          "price": 49,
+          "cost": 31
+        }
+      ]
+    },
+    {
+      "id": "m6",
+      "category": "materialy",
+      "name": "Polewa malinowa",
+      "description": "Gęsty sos z malin, 60% owoców.",
+      "image": "img/polewa.svg",
+      "allergens": [],
+      "active": true,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "Butelka 1 l",
+          "price": 32,
+          "cost": 18
+        }
+      ]
+    },
+    {
+      "id": "m7",
+      "category": "materialy",
+      "name": "Sos toffi",
+      "description": "Kremowy sos z karmelu i śmietanki.",
+      "image": "img/toffi.svg",
+      "allergens": [
+        "mleko"
+      ],
+      "active": true,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "Słoik 1 kg",
+          "price": 38,
+          "cost": 22
+        }
+      ]
+    },
+    {
+      "id": "m8",
+      "category": "materialy",
+      "name": "Orzechy laskowe prażone",
+      "description": "Siekane, prażone orzechy z Piemontu.",
+      "image": "img/orzechy.svg",
+      "allergens": [
+        "orzechy"
+      ],
+      "active": true,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "Worek 1 kg",
+          "price": 69,
+          "cost": 45
+        }
+      ]
+    },
+    {
+      "id": "m9",
+      "category": "materialy",
+      "name": "Pojemnik termoizolacyjny 1 l",
+      "description": "Utrzymuje temperaturę lodów do 2 godzin.",
+      "image": "img/termo.svg",
+      "allergens": [],
+      "active": true,
+      "variants": [
+        {
+          "id": "v1",
+          "label": "Opakowanie 25 szt.",
+          "price": 115,
+          "cost": 72
+        }
+      ]
+    }
+  ],
+  "orders": []
+}

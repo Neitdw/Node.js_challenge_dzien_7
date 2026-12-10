@@ -1,0 +1,17 @@
+{
+  "name": "lodziarnia-zamowienia",
+  "version": "1.0.0",
+  "description": "Aplikacja dla lodziarni: zamówienia lodów i materiałów, receptury, kalkulacja kosztów, alergeny.",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js",
+    "images": "node scripts/generate-images.js",
+    "reset": "node -e \"require('fs').rmSync('data/db.json',{force:true})\""
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

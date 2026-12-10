@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Sos toffi">
+<defs>
+  <pattern id="pt-toffi" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 18 Q6 12 12 18 T24 18" stroke="#E7D2B2" stroke-width="1.2" fill="none"/><circle cx="12" cy="6" r="1.4" fill="#E7D2B2"/></pattern>
+  <linearGradient id="steel-toffi" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#E9E6E0"/><stop offset=".55" stop-color="#C9C4BB"/><stop offset="1" stop-color="#A8A196"/>
+  </linearGradient>
+  <radialGradient id="glow-toffi" cx=".5" cy=".42" r=".6">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity=".75"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="400" height="300" fill="#F4E6D0"/>
+<rect width="400" height="300" fill="url(#pt-toffi)"/>
+<rect width="400" height="300" fill="url(#glow-toffi)"/>
+<ellipse cx="200" cy="262" rx="120" ry="10" fill="#3A2419" opacity=".12"/><path d="M136 120 L264 120 L258 248 Q256 258 246 258 L154 258 Q144 258 142 248 Z" fill="#B86E22"/><path d="M136 120 L264 120 L262 140 Q240 156 220 140 Q200 170 184 144 Q160 160 138 140 Z" fill="#8C4C10"/><rect x="128" y="104" width="144" height="20" rx="6" fill="#EEDCBF" stroke="#C9A877" stroke-width="2"/><path d="M246 104 L246 70 Q246 60 256 58 L330 40" stroke="#C7C1B8" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M240 104 Q244 90 252 92 Q258 98 252 112" fill="#8C4C10"/><rect x="160" y="174" width="80" height="44" rx="4" fill="#FFFCF6"/><text x="200" y="196" font-family="Georgia, serif" font-size="14" font-style="italic" text-anchor="middle" fill="#8C4C10">Toffi</text><text x="200" y="210" font-family="Georgia, serif" font-size="8" text-anchor="middle" fill="#3A2419">karmel &amp; śmietanka</text><path d="M60 230 Q80 210 100 230 Q80 250 60 230 Z" fill="#D59A4E"/><path d="M300 236 Q322 218 344 236 Q322 254 300 236 Z" fill="#E2B06A"/>
+</svg>
